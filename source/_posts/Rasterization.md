@@ -15,6 +15,8 @@ tags:
   - 光栅化
   - AABB
   - Sampling
+  - Z-Buffering
+  - MSAA
 ---
 
 # Rasterization
