@@ -1,8 +1,8 @@
 ---
 title: "Rasterization"
-description: "此为games101系列课程第五讲的笔记，主要记录了有关Rasterization的知识"
+description: "此为games101系列课程第五、六、七讲的笔记，主要记录了有关Rasterization的知识"
 date: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-01"
 mathjax: true
 markdown:
   preserveDisplayMath: true
@@ -118,3 +118,27 @@ $$
 ![](Rasterization/msaa result.png)
 
 实际渲染时，MSAA会逐个采样点判断覆盖和深度。同一个三角形在同一像素内通常只计算一次颜色，再把结果用到通过覆盖和深度测试的采样点上。SSAA（Supersample Anti-Aliasing，超采样抗锯齿）则会在各个采样点分别计算颜色。
+
+## Painter's Algorithm
+
+前面我们已经学习了如何对于单个三角形如何进行光栅化，但是一般情况我们肯定要同时渲染不止一个三角形，这时候我们要怎么办，特别是如果这些三角形之间出现了重叠呢？这时候我们可以采用画家算法。
+
+![](Rasterization/painter's algorithm.png)
+
+画家算法顾名思义就是利用画家画画的思维来渲染我们的图形。画家画画的时候一般是先画远处的物体再画近处的物体，用近处的物体来覆盖远处的物体，进而画出物体之间的远近关系。实际进行光栅化时我们也可以这么做，对于需要渲染的三角形我们先对其远近顺序进行排序，先对远处的三角形进行光栅化，再对近处的三角形进行光栅化。
+
+![](Rasterization/problem of painter's algorithm.png)
+
+但是实际情况一般远比我们所想的要复杂。如上图，经常会出现多个三角形互相重叠的循环遮挡的情况，这时候我们如果再使用画家算法就会出现问题，所以我们需要对我们的算法进行改进。
+
+## Z-Buffering
+
+考虑到普通的画家算法无法解决循环遮挡的问题，我们进化出了Z-Buffering算法。其思想与画家算法类似，但是实现上略有区别。Z-Buffering算法维护的是每一像素的深度，若新三角形的某个像素的深度比当前该像素的深度更浅，那就以更浅的深度代替原深度。
+
+![](Rasterization/z-buffering.png)
+
+Z-Buffering同时维护着两个缓冲区，其中Frame Buffer专门记录每一像素的颜色，Z-Buffer记录每一像素当前最近的深度。最终渲染时我们需要同时利用到两个缓冲区的信息来渲染每一像素点。
+
+![](Rasterization/z-buffering algorithm.png)
+
+对于Z-Buffering的具体执行也非常简单，初始时我们将每一像素点的深度设为无穷远，之后我们只需遍历每一个三角形的每一个像素点，判断其深度是否浅于当前维护的深度，若更浅则更新当前维护的缓冲区的信息。值得注意的是，若之前光栅化时采用了MSAA技术，那么这里执行Z-Buffering算法时也需要按照子采样点为单位，而不能以每个像素点为单位。
