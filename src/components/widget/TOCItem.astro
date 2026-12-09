@@ -1,0 +1,82 @@
+---
+import type { MarkdownHeading } from "astro";
+import { url } from "../../utils/url-utils";
+import TOCItem from "./TOCItem.astro";
+
+interface TocNode {
+    heading: MarkdownHeading;
+    level: number;
+    children: TocNode[];
+}
+
+interface Props {
+    node: TocNode;
+    minDepth: number;
+    maxLevel: number;
+    rootNodesCount: number;
+    heading1CountObj: { count: number };
+}
+
+const { node, minDepth, maxLevel, rootNodesCount, heading1CountObj } = Astro.props;
+const { heading, level, children } = node;
+const hasChildren = children && children.length > 0;
+
+const removeTailingHash = (text: string) => {
+	let lastIndexOfHash = text.lastIndexOf("#");
+	if (lastIndexOfHash !== text.length - 1) {
+		return text;
+	}
+	return text.substring(0, lastIndexOfHash);
+};
+
+// Default expansion rule:
+// - level === 0 && rootNodesCount === 1 -> expanded = true (if hasChildren)
+// - otherwise -> expanded = false (if hasChildren)
+const isExpanded = level === 0 && rootNodesCount === 1;
+---
+
+<div class="flex flex-col gap-1 w-full">
+    <div class="flex items-center w-full relative group/item rounded-xl hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] px-2 py-2">
+        {hasChildren ? (
+            <button
+                type="button"
+                class="toc-toggle shrink-0 w-5 h-5 flex items-center justify-center text-30 hover:text-50 transition rounded-lg mr-1 cursor-pointer"
+                aria-expanded={isExpanded.toString()}
+                aria-label="展开/收起子目录"
+            >
+                <svg class:list={["w-3.5 h-3.5 transition-transform duration-200", { "rotate-90": isExpanded }]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        ) : (
+            <div class="w-5 h-5 shrink-0 mr-1"></div>
+        )}
+
+        <a href={`#${heading.slug}`} class="flex gap-2 items-center w-full min-h-5">
+            <div class:list={["transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold",
+                {
+                    "bg-[var(--toc-badge-bg)] text-[var(--btn-content)]": heading.depth == minDepth,
+                    "ml-0": level > 0,
+                }
+            ]}
+            >
+                {heading.depth == minDepth && (heading1CountObj.count++)}
+                {heading.depth == minDepth + 1 && <div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div>}
+                {heading.depth == minDepth + 2 && <div class="transition w-1.5 h-1.5 rounded-sm bg-black/5 dark:bg-white/10"></div>}
+                {heading.depth == minDepth + 3 && <div class="transition w-1 h-1 rounded-sm bg-black/3 dark:bg-white/5"></div>}
+            </div>
+            <div class:list={["transition text-sm", {
+                "text-50": level <= 1,
+                "text-30": level >= 2,
+            }]}>{removeTailingHash(heading.text)}</div>
+        </a>
+    </div>
+
+    {hasChildren && (
+        <div class="toc-children flex flex-col gap-1 pl-4 border-l border-black/5 dark:border-white/5 ml-4 my-0.5" style={isExpanded ? "display: flex;" : "display: none;"}>
+            {children.map((childNode) => (
+                <Astro.self node={childNode} minDepth={minDepth} maxLevel={maxLevel} rootNodesCount={rootNodesCount} heading1CountObj={heading1CountObj} />
+            ))}
+        </div>
+    )}
+</div>

@@ -1,0 +1,72 @@
+---
+// Giscus comment component for Fuwari
+---
+
+<div class="giscus-container card-base p-6 rounded-2xl w-full mt-4">
+    <div id="giscus_comment_container"></div>
+</div>
+
+<script>
+    function loadGiscus() {
+        const container = document.getElementById('giscus_comment_container');
+        if (!container) return;
+
+        // Clear existing giscus if any
+        container.innerHTML = '';
+
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+
+        script.setAttribute('data-repo', 'cjhDuke/cjhDuke.github.io');
+        script.setAttribute('data-repo-id', 'R_kgDOTUHL7w');
+        script.setAttribute('data-category', 'Announcements');
+        script.setAttribute('data-category-id', 'DIC_kwDOTUHL784DBCC1');
+        script.setAttribute('data-mapping', 'pathname');
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'top');
+        
+        const isDark = document.documentElement.classList.contains('dark');
+        script.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        
+        script.setAttribute('data-lang', 'zh-CN');
+        script.setAttribute('data-loading', 'lazy');
+
+        container.appendChild(script);
+    }
+
+    // Load on initial page render
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadGiscus);
+    } else {
+        loadGiscus();
+    }
+
+    // Support Swup page transitions
+    document.addEventListener('astro:page-load', loadGiscus);
+    if (window.swup) {
+        window.swup.hooks.on('page:view', loadGiscus);
+    }
+
+    // Observe <html> class changes for dark/light mode switching
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.attributeName === 'class') {
+                const isDark = document.documentElement.classList.contains('dark');
+                const theme = isDark ? 'dark' : 'light';
+                const iframe = document.querySelector('iframe.giscus-frame') as HTMLIFrameElement;
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage(
+                        { giscus: { setConfig: { theme } } },
+                        'https://giscus.app'
+                    );
+                }
+            }
+        });
+    });
+
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+</script>
