@@ -42,10 +42,14 @@ export function rehypePostHtmlImages() {
             matched = true;
             finalPath = `/post-assets/${encodeURI(cleanSrc)}`;
           } else if (postDirName) {
-            const target2 = path.join(publicPostAssets, postDirName, cleanSrc);
-            if (fs.existsSync(target2)) {
-              matched = true;
-              finalPath = `/post-assets/${encodeURI(postDirName + '/' + cleanSrc)}`;
+            const publicDirs = fs.existsSync(publicPostAssets) ? fs.readdirSync(publicPostAssets) : [];
+            const matchedDir = publicDirs.find(d => d.toLowerCase() === postDirName.toLowerCase());
+            if (matchedDir) {
+              const target2 = path.join(publicPostAssets, matchedDir, cleanSrc);
+              if (fs.existsSync(target2)) {
+                matched = true;
+                finalPath = `/post-assets/${encodeURI(matchedDir + '/' + cleanSrc)}`;
+              }
             }
           }
 
