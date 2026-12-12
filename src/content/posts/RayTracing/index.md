@@ -1,7 +1,7 @@
 ---
 title: RayTracing
 published: 2026-12-10T00:00:00.000Z
-updated: 2026-12-11T00:00:00.000Z
+updated: 2026-12-10T00:00:00.000Z
 description: 此为games101系列课程第十三、十四讲的笔记，主要记录了有关RayTracing的知识
 category: 计算机图形学
 tags:
@@ -13,6 +13,9 @@ tags:
   - BVH
   - Radiometry
   - Spatial Partition
+  - BRDF(Bidirectional Reflectance Distribution Function)
+  - Recursive Equation
+  - Rendering Equation
 draft: false
 ---
 
@@ -324,6 +327,182 @@ $$
 W/m^2
 $$
 
+![](./irradiance.png)
+
+Irradiance可以简单认为某个点上接收光照的强度。
+
 ### Radiance
 
 辐亮度，描述的是某个位置、某个方向上，单位投影面积、单位立体角对应的辐射功率。
+$$
+L(p,\omega)=\frac{d^2 \Phi}{dA \cos \theta d\omega}
+$$
+单位：
+$$
+W/(m^2 \cdot sr)
+$$
+![](./radiance.png)
+
+这个单位量暂时可以简单理解为一条光线在物理意义上的光亮程度。
+
+所以这个变量其实也可以视作某个单位角上的irradiance或者是某个单位面积（有效面积）上的intensity。故其公式也可以写作：
+$$
+L(p,\omega)=\frac{dE(p)}{\cos \theta d \omega} \\
+L(p,\omega)=\frac{dI(p,\omega)}{dA \cos \theta}
+$$
+
+## BRDF(Bidirectional Reflectance Distribution Function)
+
+我们对传统的反射的理解就是入射光照射到平面上，按照与法线对称的方向计算出出射光。在这种思想里我们并不知道出射光到底有多强，同时与材质表面有什么关系。所以我们对此需要换一种理解。
+
+我们理解反射可以用这种思想，一个物体表面的某一点接收了入射光，然后根据自身的属性将这些光反射出去。
+
+![](./brdf.png)
+
+所以我们将这个描述物体材质反射特性的函数定义为：
+$$
+f_r(p,\omega_i\to \omega_r)=\frac{dL_r(\omega_r)}{dE_i(\omega_i)}
+$$
+根据我们之前的定义可以进一步将这个式子写为：
+$$
+f_r(p,\omega_i\to \omega_r)=\frac{dL_r(\omega_r)}{dE_i(\omega_i)} = \frac{dL_r(\omega_r)}{L_i(\omega_i) \cos \theta_i d \omega_i}
+$$
+其中单位为：
+$$
+\frac{1}{sr}
+$$
+
+## Recursive Equation
+
+已经理解了BRDF和Radiance那么对于反射方程就很简单了。
+
+我们已知：
+$$
+f_r(p,\omega_i\to \omega_r) = \frac{dL_r(\omega_r)}{L_i(\omega_i) \cos \theta_i d \omega_i}
+$$
+那么就有：
+$$
+dL_r(\omega_r)=f_r(p,\omega_i \to \omega_r)L_i(\omega_i)\cos \theta_i d\omega_i
+$$
+这样我们就计算出了一个方向上光照的贡献，对于多个方向我们只需要进行积分：
+$$
+L_r(\omega_r)=\int_{H^2}f_r(p,\omega_i \to \omega_r)L_i(\omega_i)\cos \theta_i d\omega_i
+$$
+那么最终得到的式子就是反射等式。
+
+## Rendering Equation
+
+之前我们已经知道了反射方程怎么写，但是反射方程仅考虑了物体对其他光线的反射，缺少了有些物体可能存在自发光的情况，因此我们把物体自发光这一项加上，就得到了著名的渲染方程！
+$$
+L_o(p,\omega_o)=L_e(p,\omega_o)+\int_{\Omega^+} L_i(p,\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)d\omega_i
+$$
+但事实上渲染方程是一个较为复杂的，特别是其求解，因为实际中光源是较为复杂的。
+
+![](./point_light.png)
+
+像点光源我们的方程就可以写成：
+$$
+L_o(p,\omega_o)=L_e(p,\omega_o)+ L_i(p,\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)
+$$
+![](./point_lights.png)
+
+对于多个点光源的方程我们的处理也较为简单，可以直接对多个点光源在该点作用效果进行相加：
+$$
+L_o(p,\omega_o)=L_e(p,\omega_o)+ \sum L_i(p,\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)
+$$
+![](./surface_light.png)
+
+对于面光源虽然较为复杂，但是思想是一致的。我们可以把面光源视作一个个小的点光源集合在一起，故只需要做一个积分即可。
+$$
+L_o(p,\omega_o)=L_e(p,\omega_o)+\int_{\Omega} L_i(p,\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)d\omega_i
+$$
+![](./interreflection.png)
+
+实际情况还存在间接光照，即光源照射到其他物体上再被反射照到当前点上，对于这种情况的处理较为复杂。因为事实上式子中会存在两个变量的情况，当前物体受其余物体影响，其余物体也会受当前物体影响。但我们总体先可以写成以下表达式，之后再求：
+$$
+L_o(p,\omega_o)=L_e(p,\omega_o)+\int_{\Omega} L_i(x',-\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)d\omega_i
+$$
+为了求解这个渲染方程我们可以将其先抽象为Fredholm积分方程。
+
+首先我们先来了解一下这个积分方程的结构：
+$$
+l(u)=e(u)+\int l(v)K(u,v)dv
+$$
+其中各个符号的意义为：
+
+- $u$：当前要求解的位置或状态
+- $v$：积分过程中遍历的状态
+- $l(u)$：当前状态的未知函数值
+- $e(u)$：已知函数
+- $l(v)$：其他状态的未知函数的值
+- $K(u,v)$：已知的积分核
+
+为方便起见我们可以将一个位置和一个出射方向合并成一个状态：
+$$
+u=(x,\omega_r)\\
+v=(x',-\omega_i)
+$$
+那么我们原来的渲染方程就可以写为：
+$$
+l(u)=e(u)+\int l(v) K(u,v) dv
+$$
+为了求解这个带积分的方程我们需要再经过一些变化。
+
+原本的积分：
+$$
+l(u)=e(u)+\int K(u,v)l(v)\,dv
+$$
+经过离散化之后，就变成了有限项求和。
+
+为了简化表达，将积分步长也合并进离散权重 \(k_{ij}\) 中。
+
+于是对于三个状态，分别有：
+$$
+\begin{cases} l_1=e_1+k_{11}l_1+k_{12}l_2+k_{13}l_3\\ l_2=e_2+k_{21}l_1+k_{22}l_2+k_{23}l_3\\ l_3=e_3+k_{31}l_1+k_{32}l_2+k_{33}l_3 \end{cases}
+$$
+看到这里应该就很熟悉了，这不就是一个线性方程组吗？
+
+将其写成矩阵形式：
+$$
+\underbrace{ \begin{bmatrix} l_1\\l_2\\l_3 \end{bmatrix} }_{L} = \underbrace{ \begin{bmatrix} e_1\\e_2\\e_3 \end{bmatrix} }_{E} + \underbrace{ \begin{bmatrix} k_{11}&k_{12}&k_{13}\\ k_{21}&k_{22}&k_{23}\\ k_{31}&k_{32}&k_{33} \end{bmatrix} }_{K} \underbrace{ \begin{bmatrix} l_1\\l_2\\l_3 \end{bmatrix} }_{L}
+$$
+于是自然就得到了：
+$$
+L=E+KL
+$$
+对于这个方程我们先进行移项再代入单位算子$I$：
+$$
+\begin{aligned}
+L &= E+KL \\
+L-KL &= E\\
+(I-K)L &= E\\
+L &= (I-K)^{-1}E
+\end{aligned}
+$$
+对于这个$(I-K)^{-1}$我们可以利用展开式：
+$$
+\frac{1}{1-x}=1+x^2+x^3+x^4+\cdots
+$$
+那么原式变为：
+$$
+\begin{aligned}
+L&=(I+K^2+K^3+\cdots)E\\
+L&=IE+K^2E+K^3E+\cdots
+\end{aligned}
+$$
+对于$K$我们可以理解为每作用一次那么光线就经历了一次传播与表面反射。所以我们上面的公式也就可以理解为：
+$$
+L=\underbrace{E}_{\text{自发光}}
++\underbrace{KE}_{\text{直接光照}}
++\underbrace{K^2E+K^3E+\cdots}_{\text{间接光照}}
+$$
+对于在空间中反射过不同次的光照最终渲染的效果也不同，可以观察以下图来找到区别。
+
+![](./direct_illumination.png)
+
+![](./one_bounce_illumination.png)
+
+![](./two_bounce_illumination.png)
+
+![](./four_bounce_illumination.png)
+
