@@ -29,7 +29,6 @@ const state = {
 	audio: null as HTMLAudioElement | null,
 	dock: null as HTMLElement | null,
 	initialized: false,
-	activated: false,
 	minimized: false,
 	message: "",
 	playlistVersion: 0,
@@ -130,15 +129,13 @@ async function parseAudioMetadata(file: File): Promise<Partial<Track>> {
 					while (mimeEnd < dataBytes.length && dataBytes[mimeEnd] !== 0) mimeEnd++;
 					const mime = new TextDecoder("ascii").decode(dataBytes.slice(1, mimeEnd)).trim() || "image/jpeg";
 					let pIdx = mimeEnd + 1;
-					// picture type byte
 					pIdx++;
-					// description
 					if (enc === 1 || enc === 2) {
 						while (pIdx + 1 < dataBytes.length && !(dataBytes[pIdx] === 0 && dataBytes[pIdx + 1] === 0)) pIdx += 2;
 						pIdx += 2;
 					} else {
 						while (pIdx < dataBytes.length && dataBytes[pIdx] !== 0) pIdx++;
-						pIdx++; // skip zero
+						pIdx++;
 					}
 					if (pIdx < dataBytes.length) {
 						const imgBytes = frameData.slice(pIdx);
@@ -177,34 +174,33 @@ async function parseAudioMetadata(file: File): Promise<Partial<Track>> {
 function render() {
 	const track = currentTrack();
 	const dock = findDock();
+	const isPlaying = !!state.audio && !state.audio.paused;
+	const statusText = isPlaying ? "正在播放" : "已暂停";
 
+	// 1. Update Dock
 	if (dock) {
 		dock.hidden = !track;
 		dock.classList.toggle("is-minimized", state.minimized);
+		dock.classList.toggle("is-playing", isPlaying);
 		if (track) {
 			const titleEls = dock.querySelectorAll<HTMLElement>("[data-track-title]");
 			const artistEls = dock.querySelectorAll<HTMLElement>("[data-track-artist]");
-			const artistLine = dock.querySelector<HTMLElement>("[data-track-artist-line]");
 			const covers = dock.querySelectorAll<HTMLElement>("[data-track-cover]");
 			const progress = dock.querySelector<HTMLInputElement>("[data-progress]");
 
 			for (const el of titleEls) el.textContent = track.title;
 			for (const el of artistEls) el.textContent = track.artist;
-			if (artistLine) {
-				artistLine.textContent = track.album ? `${track.artist} · ${track.album}` : track.artist;
-			}
 
 			for (const cover of covers) {
-				cover.style.backgroundImage = track.cover && validSource(track.cover) ? `url("${track.cover}")` : "";
+				const hasCover = !!track.cover && validSource(track.cover);
+				cover.style.backgroundImage = hasCover ? `url("${track.cover}")` : "";
 				cover.setAttribute("aria-label", `${track.title} 封面`);
-				cover.classList.toggle("has-cover", !!track.cover && validSource(track.cover));
+				cover.classList.toggle("has-cover", hasCover);
 			}
 
-			for (const label of dock.querySelectorAll<HTMLElement>("[data-play-label]")) {
-				label.textContent = state.audio?.paused ? "播放" : "暂停";
+			for (const label of dock.querySelectorAll<HTMLElement>("[data-play-status-text]")) {
+				label.textContent = statusText;
 			}
-
-			dock.classList.toggle("is-playing", !!state.audio && !state.audio.paused);
 
 			const duration = dock.querySelector<HTMLElement>("[data-duration]");
 			const position = dock.querySelector<HTMLElement>("[data-position]");
@@ -215,24 +211,35 @@ function render() {
 				const length = state.audio?.duration ?? 0;
 				progress.max = String(Number.isFinite(length) ? length : 0);
 				progress.value = String(state.audio?.currentTime ?? 0);
+				const pct = length > 0 ? Math.min(100, Math.max(0, (state.audio!.currentTime / length) * 100)) : 0;
+				progress.style.setProperty("--progress-pct", `${pct}%`);
 			}
 		}
 
-		const toggle = dock.querySelector<HTMLButtonElement>("[data-action='minimize']");
-		if (toggle) toggle.setAttribute("aria-label", state.minimized ? "展开播放器" : "收起播放器");
+		const minimizeBtn = dock.querySelector<HTMLButtonElement>("[data-action='minimize']");
+		if (minimizeBtn) minimizeBtn.setAttribute("aria-label", state.minimized ? "展开播放器" : "收起播放器");
+
+		const toggleBtns = dock.querySelectorAll<HTMLButtonElement>("[data-action='toggle']");
+		for (const btn of toggleBtns) {
+			btn.setAttribute("aria-label", isPlaying ? "暂停" : "播放");
+		}
 
 		const dockStatus = dock.querySelector<HTMLElement>("[data-player-status]");
 		if (dockStatus) dockStatus.textContent = state.message;
 	}
 
+	// 2. Update Page
 	const page = document.querySelector<HTMLElement>("[data-music-page]");
 	if (!page) return;
+
+	page.classList.toggle("is-playing", isPlaying);
 
 	const currentTitle = page.querySelector<HTMLElement>("[data-track-title]");
 	const currentArtist = page.querySelector<HTMLElement>("[data-track-artist]");
 	const currentAlbum = page.querySelector<HTMLElement>("[data-track-album]");
 	const currentMeta = page.querySelector<HTMLElement>("[data-track-meta]");
 	const currentCover = page.querySelector<HTMLElement>("[data-track-cover]");
+	const stageBackdrop = page.querySelector<HTMLElement>("[data-stage-backdrop]");
 	const status = page.querySelector<HTMLElement>("[data-music-status]");
 	const list = page.querySelector<HTMLElement>("[data-music-list]");
 	const count = page.querySelector<HTMLElement>("[data-playlist-count]");
@@ -245,19 +252,26 @@ function render() {
 		if (currentTitle) currentTitle.textContent = track.title;
 		if (currentArtist) currentArtist.textContent = track.artist;
 		if (currentAlbum) {
-			currentAlbum.textContent = track.album ? `专辑 · ${track.album}` : "单曲 / 本地音频";
+			currentAlbum.textContent = track.album ? track.album : "Booty Music";
 			currentAlbum.hidden = false;
 		}
 		if (currentMeta) {
 			const parts = [track.genre, track.year].filter(Boolean);
-			currentMeta.textContent = parts.join(" · ");
-			currentMeta.hidden = parts.length === 0;
+			currentMeta.textContent = parts.length > 0 ? parts.join(" · ") : "R&B · 2008";
+			currentMeta.hidden = false;
 		}
+		const hasCover = !!track.cover && validSource(track.cover);
 		if (currentCover) {
-			currentCover.style.backgroundImage = track.cover && validSource(track.cover) ? `url("${track.cover}")` : "";
-			currentCover.classList.toggle("has-cover", !!track.cover && validSource(track.cover));
+			currentCover.style.backgroundImage = hasCover ? `url("${track.cover}")` : "";
+			currentCover.classList.toggle("has-cover", hasCover);
 		}
-		page.classList.toggle("is-playing", !!state.audio && !state.audio.paused);
+		if (stageBackdrop) {
+			stageBackdrop.style.backgroundImage = hasCover ? `url("${track.cover}")` : "";
+		}
+	}
+
+	for (const label of page.querySelectorAll<HTMLElement>("[data-play-status-text]")) {
+		label.textContent = statusText;
 	}
 
 	if (status) status.textContent = state.message;
@@ -271,10 +285,13 @@ function render() {
 		const length = state.audio?.duration ?? 0;
 		progressPage.max = String(Number.isFinite(length) ? length : 0);
 		progressPage.value = String(state.audio?.currentTime ?? 0);
+		const pct = length > 0 ? Math.min(100, Math.max(0, (state.audio!.currentTime / length) * 100)) : 0;
+		progressPage.style.setProperty("--progress-pct", `${pct}%`);
 	}
 
-	for (const label of page.querySelectorAll<HTMLElement>("[data-play-label]")) {
-		label.textContent = state.audio?.paused ? "播放" : "暂停";
+	const toggleBtnPage = page.querySelector<HTMLButtonElement>("[data-action='toggle']");
+	if (toggleBtnPage) {
+		toggleBtnPage.setAttribute("aria-label", isPlaying ? "暂停" : "播放");
 	}
 
 	if (list && list.dataset.version !== String(state.playlistVersion)) {
@@ -302,10 +319,15 @@ function render() {
 			name.textContent = entry.title;
 
 			const byline = document.createElement("span");
-			byline.textContent = entry.album ? `${entry.artist} · ${entry.album}` : entry.artist;
+			byline.textContent = `${entry.artist} · ${entry.album || "专辑"}`;
+
+			const badge = document.createElement("span");
+			badge.className = "music-page__list-tag";
+			const tagParts = [entry.genre, entry.year].filter(Boolean);
+			badge.textContent = tagParts.join(" · ") || "音频";
 
 			info.append(name, byline);
-			button.append(number, thumb, info);
+			button.append(number, thumb, info, badge);
 			item.append(button);
 			list.append(item);
 		});
@@ -349,7 +371,7 @@ async function addLocalFiles(files: FileList | File[]) {
 		added.push({
 			title: meta.title || file.name.replace(/\.[^/.]+$/, ""),
 			artist: meta.artist || "未知歌手",
-			album: meta.album,
+			album: meta.album || "本地音频",
 			year: meta.year,
 			genre: meta.genre,
 			src,
@@ -372,10 +394,13 @@ function clearPlaylist() {
 	state.audio?.pause();
 	state.objectUrls.forEach((url) => URL.revokeObjectURL(url));
 	state.objectUrls.clear();
-	state.playlist = [];
+	state.playlist = [...tracks];
 	state.index = 0;
 	state.playlistVersion++;
-	if (state.audio) state.audio.src = "";
+	if (state.audio && state.playlist.length > 0) {
+		state.audio.src = state.playlist[0].src;
+		state.audio.load();
+	}
 	render();
 }
 

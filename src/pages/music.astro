@@ -6,37 +6,57 @@ import Space from "@components/personal/Space.astro";
 	<section class="music-page card-base" data-music-page>
 		<!-- 主播放器卡片舞台 -->
 		<div class="music-stage">
-			<div class="music-stage__vinyl" data-track-cover aria-label="专辑封面">
-				<div class="music-stage__center-hole"></div>
+			<div class="music-stage__backdrop" data-stage-backdrop aria-hidden="true"></div>
+			<div class="music-stage__turntable-wrapper">
+				<div class="vinyl-disc" data-track-cover role="img" aria-label="专辑封面">
+					<div class="vinyl-center-hole"></div>
+				</div>
+				<svg class="vinyl-tonearm" viewBox="0 0 100 100" width="60" height="60" aria-hidden="true">
+					<path fill="currentColor" d="M75 12c-4.4 0-8 3.6-8 8 0 2.2.9 4.2 2.3 5.7L54.5 49.2C52 48.4 49.3 49 47.3 51c-3.1 3.1-3.1 8.2 0 11.3s8.2 3.1 11.3 0c2-2 2.6-4.7 1.8-7.2l14.8-15c1.5 1.4 3.5 2.3 5.7 2.3 4.4 0 8-3.6 8-8s-3.6-8-8-8zm0 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+				</svg>
 			</div>
+
 			<div class="music-stage__content">
 				<div class="music-stage__header">
 					<span class="music-stage__badge" data-track-meta hidden>R&B · 2008</span>
-					<span class="music-stage__live-status"><span class="pulse-dot"></span><span data-play-label>播放</span></span>
+					<div class="music-stage__live-status">
+						<div class="eq-bars" aria-hidden="true">
+							<span></span><span></span><span></span>
+						</div>
+						<span data-play-status-text>已暂停</span>
+					</div>
 				</div>
+
 				<h2 class="music-stage__title" data-track-title>Booty Music</h2>
+
 				<div class="music-stage__byline">
 					<span class="music-stage__artist" data-track-artist>Git Fresh</span>
-					<span class="music-stage__album" data-track-album>专辑 · Booty Music</span>
+					<span class="music-stage__album" data-track-album>
+						<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align: -2px; margin-right: 3px;"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>
+						Booty Music
+					</span>
 				</div>
+
 				<div class="music-stage__progress-row">
 					<span class="music-stage__time" data-position>0:00</span>
 					<input class="music-stage__slider" data-progress type="range" min="0" max="100" value="0" step="0.1" aria-label="播放进度" />
 					<span class="music-stage__time" data-duration>0:00</span>
 				</div>
+
 				<div class="music-stage__controls">
 					<button type="button" class="music-stage__btn" data-action="previous" aria-label="上一首">
 						<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
 					</button>
 					<button type="button" class="music-stage__btn music-stage__btn--primary" data-action="toggle" aria-label="播放或暂停">
 						<svg class="icon-play" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+						<svg class="icon-pause" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
 					</button>
 					<button type="button" class="music-stage__btn" data-action="next" aria-label="下一首">
 						<svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
 					</button>
 					<div class="music-stage__volume">
 						<svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-						<input class="music-stage__slider music-stage__slider--vol" data-volume type="range" min="0" max="1" value="0.8" step="0.05" aria-label="音量调节" />
+						<input class="music-stage__slider music-stage__slider--vol" data-volume type="range" min="0" max="1" value="0.8" step="0.01" aria-label="音量调节" />
 					</div>
 				</div>
 			</div>
@@ -54,7 +74,7 @@ import Space from "@components/personal/Space.astro";
 						<span>+ 添加本机音频</span>
 						<input data-file-picker type="file" accept="audio/*" multiple />
 					</label>
-					<button type="button" class="music-library__clear" data-action="clear">清空</button>
+					<button type="button" class="music-library__clear" data-action="clear">清空列表</button>
 				</div>
 			</div>
 
@@ -92,58 +112,59 @@ import Space from "@components/personal/Space.astro";
 		box-shadow: var(--card-shadow);
 	}
 
-	/* 主舞台区 */
+	/* 氛围黑胶唱机舞台 */
 	.music-stage {
 		display: grid;
-		grid-template-columns: 240px 1fr;
-		gap: 2.5rem;
+		grid-template-columns: 210px minmax(0, 1fr);
+		gap: 2rem;
 		align-items: center;
-		padding: 2rem;
-		background: color-mix(in srgb, var(--primary) 4%, var(--card-bg));
-		border: 1px solid color-mix(in srgb, var(--primary) 15%, var(--glass-border));
+		padding: clamp(1.5rem, 3.2vw, 2.25rem);
+		background: color-mix(in srgb, var(--primary) 5%, var(--card-bg));
+		border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--glass-border));
 		border-radius: 1.25rem;
 		position: relative;
 		overflow: hidden;
 	}
 
-	.music-stage::before {
-		content: "";
+	.music-stage__backdrop {
 		position: absolute;
-		inset: -50px;
-		background: radial-gradient(circle at 20% 50%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%);
+		inset: 0;
+		background-size: cover;
+		background-position: center;
+		filter: blur(46px) saturate(140%);
+		opacity: 0.22;
 		pointer-events: none;
+		z-index: 0;
 	}
 
-	/* 唱片旋转特效 */
-	.music-stage__vinyl {
+	.music-stage__turntable-wrapper {
+		position: relative;
 		width: 210px;
+		height: 210px;
+		margin: 0 auto;
+		display: grid;
+		place-items: center;
+		z-index: 1;
+	}
+
+	/* 绝对不能在 is-playing 时才添加 animation！唱片始终有 animation，暂停时仅切换 animation-play-state */
+	.vinyl-disc {
+		width: 184px;
 		aspect-ratio: 1;
 		border-radius: 50%;
 		background: #111 radial-gradient(circle, #f9f5e7 0 7%, #1c1c1c 8% 18%, #111 19% 32%, #262626 33% 45%, #111 46% 60%, #333 61% 72%, #111 73%);
-		box-shadow: 0 1rem 2.5rem rgba(0,0,0,0.25), inset 0 0 1.5rem rgba(255,255,255,0.08);
+		box-shadow: 0 1rem 2.5rem rgba(0,0,0,0.3), inset 0 0 1.5rem rgba(255,255,255,0.08);
 		display: grid;
 		place-items: center;
 		position: relative;
-		margin: 0 auto;
 		background-size: cover;
 		background-position: center;
-		transition: transform .5s ease;
+		animation: vinyl-spin 20s linear infinite;
+		animation-play-state: paused;
 	}
 
-	.music-stage__vinyl.has-cover {
-		border: 6px solid #1a1a1a;
-	}
-
-	.music-stage__vinyl.has-cover .music-stage__center-hole {
-		width: 48px;
-		height: 48px;
-		border: 4px solid rgba(255,255,255,0.85);
-		background: rgba(0,0,0,0.4);
-		backdrop-filter: blur(4px);
-	}
-
-	.music-page.is-playing .music-stage__vinyl {
-		animation: vinyl-spin 18s linear infinite;
+	.music-page.is-playing .vinyl-disc {
+		animation-play-state: running;
 	}
 
 	@keyframes vinyl-spin {
@@ -151,18 +172,47 @@ import Space from "@components/personal/Space.astro";
 		to { transform: rotate(360deg); }
 	}
 
-	.music-stage__center-hole {
-		width: 60px;
-		height: 60px;
+	.vinyl-disc.has-cover {
+		border: 6px solid #1a1a1a;
+	}
+
+	.vinyl-disc.has-cover .vinyl-center-hole {
+		width: 44px;
+		height: 44px;
+		border: 4px solid rgba(255,255,255,0.85);
+		background: rgba(0,0,0,0.4);
+		backdrop-filter: blur(4px);
+	}
+
+	.vinyl-center-hole {
+		width: 52px;
+		height: 52px;
 		border-radius: 50%;
-		background: radial-gradient(circle, #ecdca3 0 30%, #b89849 31% 70%, #333 71%);
-		box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+		background: radial-gradient(circle, #ecdca3 0 30%, #b89849 31% 70%, #222 71%);
+		box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+	}
+
+	/* 机械唱臂：暂停时停靠外侧（-22deg），播放时平滑摆落至唱片上（2deg） */
+	.vinyl-tonearm {
+		position: absolute;
+		top: 2px;
+		right: 2px;
+		color: color-mix(in srgb, currentColor 75%, var(--primary));
+		transform-origin: top right;
+		transform: rotate(-22deg);
+		transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+		pointer-events: none;
+	}
+
+	.music-page.is-playing .vinyl-tonearm {
+		transform: rotate(2deg);
 	}
 
 	.music-stage__content {
 		display: grid;
-		gap: 1rem;
+		gap: 0.85rem;
 		z-index: 1;
+		min-width: 0;
 	}
 
 	.music-stage__header {
@@ -174,8 +224,8 @@ import Space from "@components/personal/Space.astro";
 
 	.music-stage__badge {
 		font-size: 0.78rem;
-		font-weight: 600;
-		padding: 0.25rem 0.75rem;
+		font-weight: 650;
+		padding: 0.2rem 0.75rem;
 		border-radius: 2rem;
 		background: color-mix(in srgb, var(--primary) 15%, transparent);
 		color: var(--primary);
@@ -185,32 +235,57 @@ import Space from "@components/personal/Space.astro";
 	.music-stage__live-status {
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.8rem;
-		opacity: 0.75;
+		gap: 0.5rem;
+		font-size: 0.82rem;
+		font-weight: 600;
+		opacity: 0.85;
 	}
 
-	.pulse-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
+	/* 动态 3 柱微音律均衡器 */
+	.eq-bars {
+		display: flex;
+		align-items: flex-end;
+		gap: 3px;
+		width: 14px;
+		height: 14px;
+	}
+
+	.eq-bars span {
+		display: block;
+		width: 3px;
+		height: 100%;
 		background: var(--primary);
-		box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 50%, transparent);
-		animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+		border-radius: 1.5px;
+		transform: scaleY(0.3);
+		transform-origin: bottom;
 	}
 
-	@keyframes pulse-ring {
-		0% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 60%, transparent); }
-		70% { transform: scale(1); box-shadow: 0 0 0 6px transparent; }
-		100% { transform: scale(0.95); box-shadow: 0 0 0 0 transparent; }
+	.music-page.is-playing .eq-bars span:nth-child(1) {
+		animation: eq-bounce 0.8s ease-in-out infinite alternate;
+	}
+	.music-page.is-playing .eq-bars span:nth-child(2) {
+		animation: eq-bounce 0.5s ease-in-out infinite alternate;
+		animation-delay: 0.2s;
+	}
+	.music-page.is-playing .eq-bars span:nth-child(3) {
+		animation: eq-bounce 0.7s ease-in-out infinite alternate;
+		animation-delay: 0.4s;
+	}
+
+	@keyframes eq-bounce {
+		0% { transform: scaleY(0.2); }
+		100% { transform: scaleY(1); }
 	}
 
 	.music-stage__title {
-		font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-		font-weight: 750;
-		line-height: 1.25;
-		letter-spacing: -0.01em;
+		font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+		font-weight: 800;
+		line-height: 1.2;
+		letter-spacing: -0.03em;
 		margin: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.music-stage__byline {
@@ -222,16 +297,19 @@ import Space from "@components/personal/Space.astro";
 	}
 
 	.music-stage__artist {
-		font-weight: 600;
-		opacity: 0.9;
+		font-weight: 700;
+		color: var(--primary);
 	}
 
 	.music-stage__album {
-		font-size: 0.85rem;
-		opacity: 0.65;
-		padding: 0.15rem 0.5rem;
-		border-radius: 0.4rem;
+		font-size: 0.84rem;
+		font-weight: 550;
+		opacity: 0.75;
+		padding: 0.2rem 0.65rem;
+		border-radius: 0.5rem;
 		background: color-mix(in srgb, currentColor 8%, transparent);
+		display: inline-flex;
+		align-items: center;
 	}
 	.music-stage__album[hidden] { display: none; }
 
@@ -239,7 +317,7 @@ import Space from "@components/personal/Space.astro";
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		margin-top: 0.5rem;
+		margin-top: 0.35rem;
 	}
 
 	.music-stage__time {
@@ -255,9 +333,8 @@ import Space from "@components/personal/Space.astro";
 		appearance: none;
 		height: 6px;
 		border-radius: 3px;
-		background: color-mix(in srgb, currentColor 15%, transparent);
+		background: linear-gradient(to right, var(--primary) var(--progress-pct, 0%), color-mix(in srgb, currentColor 15%, transparent) var(--progress-pct, 0%));
 		outline: none;
-		transition: background .2s;
 	}
 
 	.music-stage__slider::-webkit-slider-thumb {
@@ -268,19 +345,19 @@ import Space from "@components/personal/Space.astro";
 		border-radius: 50%;
 		background: var(--primary);
 		cursor: pointer;
-		box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+		box-shadow: 0 2px 5px rgba(0,0,0,0.25);
 		transition: transform .15s ease;
 	}
 
 	.music-stage__slider::-webkit-slider-thumb:hover {
-		transform: scale(1.2);
+		transform: scale(1.25);
 	}
 
 	.music-stage__controls {
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		margin-top: 0.5rem;
+		margin-top: 0.35rem;
 	}
 
 	.music-stage__btn {
@@ -298,7 +375,7 @@ import Space from "@components/personal/Space.astro";
 
 	.music-stage__btn:hover {
 		border-color: var(--primary);
-		background: color-mix(in srgb, var(--primary) 10%, transparent);
+		background: color-mix(in srgb, var(--primary) 12%, transparent);
 		color: var(--primary);
 		transform: translateY(-1px);
 	}
@@ -309,12 +386,13 @@ import Space from "@components/personal/Space.astro";
 		background: var(--primary);
 		border-color: var(--primary);
 		color: var(--card-bg);
-		box-shadow: 0 0.5rem 1.25rem color-mix(in srgb, var(--primary) 40%, transparent);
+		box-shadow: 0 0.5rem 1.25rem color-mix(in srgb, var(--primary) 35%, transparent);
 	}
 
 	.music-stage__btn--primary:hover {
 		background: color-mix(in srgb, var(--primary) 85%, black);
 		color: var(--card-bg);
+		transform: scale(0.98);
 	}
 
 	.music-stage__volume {
@@ -326,15 +404,26 @@ import Space from "@components/personal/Space.astro";
 	}
 
 	.music-stage__slider--vol {
-		width: 80px;
+		width: 85px;
 	}
 
-	/* 播放列表区 */
+	/* 播放/暂停 SVG 实时切换规则 */
+	.music-page .is-playing .icon-play,
+	[data-music-dock] .is-playing .icon-play {
+		display: none;
+	}
+	.music-page:not(.is-playing) .icon-pause,
+	[data-music-dock]:not(.is-playing) .icon-pause {
+		display: none;
+	}
+
+	/* 播放列表区：严格 4 列 Grid 排版，歌名与歌手分行 */
 	.music-library {
 		display: grid;
 		gap: 1.25rem;
 		border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
 		padding-top: 1.5rem;
+		padding-bottom: 1.5rem;
 	}
 
 	.music-library__header {
@@ -352,7 +441,7 @@ import Space from "@components/personal/Space.astro";
 
 	.music-library__title-group h3 {
 		font-size: 1.15rem;
-		font-weight: 700;
+		font-weight: 750;
 		margin: 0;
 	}
 
@@ -374,7 +463,7 @@ import Space from "@components/personal/Space.astro";
 		position: relative;
 		overflow: hidden;
 		border-radius: 0.75rem;
-		padding: 0.6rem 1rem;
+		padding: 0.6rem 1.1rem;
 		background: var(--primary);
 		color: var(--card-bg);
 		cursor: pointer;
@@ -447,18 +536,20 @@ import Space from "@components/personal/Space.astro";
 		padding: 0;
 		margin: 0;
 		list-style: none;
-		max-height: 360px;
+		max-height: 380px;
 		overflow-y: auto;
 	}
 
-	.music-page__list :global(button) {
-		display: flex;
+	/* 播放列表项：严格 4 列 Grid 排版：序号、封面、双行信息、右侧标签 */
+	.music-page__list :global(button[data-music-select]) {
+		display: grid;
+		grid-template-columns: 1.8rem 2.75rem minmax(0, 1fr) auto;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.9rem;
 		width: 100%;
 		border: 1px solid color-mix(in srgb, currentColor 8%, transparent);
 		border-radius: 0.85rem;
-		padding: 0.75rem 1rem;
+		padding: 0.7rem 1rem;
 		background: color-mix(in srgb, currentColor 3%, transparent);
 		color: inherit;
 		text-align: left;
@@ -466,8 +557,8 @@ import Space from "@components/personal/Space.astro";
 		transition: all .2s ease;
 	}
 
-	.music-page__list :global(button:hover),
-	.music-page__list :global(button.is-current) {
+	.music-page__list :global(button[data-music-select]:hover),
+	.music-page__list :global(button[data-music-select].is-current) {
 		border-color: color-mix(in srgb, var(--primary) 45%, transparent);
 		background: color-mix(in srgb, var(--primary) 10%, transparent);
 	}
@@ -476,29 +567,28 @@ import Space from "@components/personal/Space.astro";
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
 		opacity: 0.5;
-		min-width: 1.5rem;
+		text-align: center;
 	}
 
 	.music-page__list-thumb {
-		width: 38px;
-		height: 38px;
+		width: 2.75rem;
+		aspect-ratio: 1;
 		border-radius: 0.5rem;
 		background: color-mix(in srgb, currentColor 12%, transparent);
 		background-size: cover;
 		background-position: center;
-		flex: 0 0 auto;
 	}
 
 	.music-page__list-info {
-		display: grid;
-		gap: 0.15rem;
-		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
 		min-width: 0;
 	}
 
 	.music-page__list-info strong {
 		font-size: 0.92rem;
-		font-weight: 650;
+		font-weight: 700;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -510,6 +600,16 @@ import Space from "@components/personal/Space.astro";
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	:global(.music-page__list-tag) {
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.2rem 0.6rem;
+		border-radius: 1rem;
+		background: color-mix(in srgb, currentColor 8%, transparent);
+		opacity: 0.8;
+		white-space: nowrap;
 	}
 
 	.music-library__footer {
@@ -539,6 +639,12 @@ import Space from "@components/personal/Space.astro";
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 0.75rem;
+		}
+		.music-page__list :global(button[data-music-select]) {
+			grid-template-columns: 1.5rem 2.4rem minmax(0, 1fr);
+		}
+		:global(.music-page__list-tag) {
+			display: none;
 		}
 	}
 </style>

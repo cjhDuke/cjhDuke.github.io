@@ -38,6 +38,7 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 								data-image-src={project.cover.src}
 								data-image-title={project.title}
 								data-image-description={project.description}
+								{...(project.repoName ? { "data-github-repo": project.repoName } : {})}
 							>
 								<Image
 									src={project.cover}
@@ -47,6 +48,20 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 									class="cover-image"
 								/>
 								<span class="cover-index">{formattedIndex} <span> / {projectCount}</span></span>
+								{project.repoName && (
+									<span class="cover-badges">
+										{project.stars !== undefined && project.stars > 0 ? (
+											<span class="cover-badge cover-badge--star" data-star-badge>★ <span data-star-count>{project.stars}</span></span>
+										) : project.language ? (
+											<>
+												<span class="cover-badge cover-badge--lang" data-lang-badge>{project.language}</span>
+												<span class="cover-badge cover-badge--star" data-star-badge hidden>★ <span data-star-count>0</span></span>
+											</>
+										) : (
+											<span class="cover-badge cover-badge--star" data-star-badge hidden>★ <span data-star-count>0</span></span>
+										)}
+									</span>
+								)}
 								<span class="cover-arrow" aria-hidden="true">↗</span>
 							</button>
 						) : (
@@ -57,15 +72,25 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 								rel="noreferrer"
 								style={`--art-hue: ${project.accentHue ?? 215}`}
 								aria-label={`访问 ${project.title} GitHub 仓库`}
+								{...(project.repoName ? { "data-github-repo": project.repoName } : {})}
 							>
 								<div class="art-grid"></div>
 								<div class="art-glow"></div>
 								<span class="cover-index">{formattedIndex} <span> / {projectCount}</span></span>
-								{project.stars !== undefined && project.stars > 0 ? (
-									<span class="cover-badge cover-badge--star">★ {project.stars}</span>
-								) : project.language ? (
-									<span class="cover-badge cover-badge--lang">{project.language}</span>
-								) : null}
+								{project.repoName && (
+									<span class="cover-badges">
+										{project.stars !== undefined && project.stars > 0 ? (
+											<span class="cover-badge cover-badge--star" data-star-badge>★ <span data-star-count>{project.stars}</span></span>
+										) : project.language ? (
+											<>
+												<span class="cover-badge cover-badge--lang" data-lang-badge>{project.language}</span>
+												<span class="cover-badge cover-badge--star" data-star-badge hidden>★ <span data-star-count>0</span></span>
+											</>
+										) : (
+											<span class="cover-badge cover-badge--star" data-star-badge hidden>★ <span data-star-count>0</span></span>
+										)}
+									</span>
+								)}
 								<div class="art-content">
 									<span class="art-direction">{project.direction}</span>
 									<span class="art-reponame">{project.repoName ?? project.title}</span>
@@ -146,10 +171,21 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 	.project-cover { position: relative; display: block; width: 100%; overflow: hidden; aspect-ratio: 1.8; padding: 0; border: 0; background: color-mix(in srgb, var(--primary) 13%, var(--card-bg)); cursor: zoom-in; text-decoration: none; }
 	.cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
 	.project-card:hover .cover-image, .project-card:hover .project-cover--art .art-glow { transform: scale(1.035); }
-	.cover-index, .cover-arrow, .cover-badge { position: absolute; display: grid; place-items: center; color: white; background: #142b35b8; backdrop-filter: blur(10px); }
+	.cover-index, .cover-arrow, .cover-badge, .cover-badges { position: absolute; display: grid; place-items: center; color: white; background: #142b35b8; backdrop-filter: blur(10px); }
 	.cover-index { top: .8rem; left: .8rem; display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; border-radius: 99px; padding: .38rem .72rem; font: 600 .68rem var(--font-mono), monospace; z-index: 2; }
 	.cover-index span { display: inline; color: #ffffff9c; }
 	.cover-arrow { right: .8rem; bottom: .8rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-size: 1.1rem; z-index: 2; }
+	.cover-badges {
+		position: absolute;
+		top: .8rem;
+		right: .8rem;
+		display: inline-flex;
+		gap: .4rem;
+		align-items: center;
+		background: transparent;
+		backdrop-filter: none;
+		z-index: 2;
+	}
 	
 	/* Glass Art Cover for Code Repositories */
 	.project-cover--art {
@@ -265,3 +301,88 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 		.project-card, .cover-image, .filter-button { transition: none; }
 	}
 </style>
+
+<script>
+	function syncGitHubStars() {
+		const cacheKey = "gh_repo_stars_cjhDuke";
+		const ttl = 10 * 60 * 1000;
+		const now = Date.now();
+
+		function applyStars(starsMap: Record<string, number>) {
+			const elements = document.querySelectorAll("[data-github-repo]");
+			elements.forEach((el) => {
+				const repoName = el.getAttribute("data-github-repo");
+				if (!repoName) return;
+				const key = repoName.toLowerCase();
+				const stars = starsMap[key];
+				if (stars !== undefined) {
+					const countEl = el.querySelector("[data-star-count]");
+					const starBadge = el.querySelector("[data-star-badge]");
+					if (countEl) countEl.textContent = String(stars);
+					if (starBadge) {
+						if (stars > 0) {
+							starBadge.removeAttribute("hidden");
+						} else {
+							// If stars is 0, only hide if there's a language badge or if specified
+							// But requirement says: "若最新 star 数 > 0，移除 [data-star-badge] 的 hidden 属性；若为 0 则隐藏 [data-star-badge]"
+							starBadge.setAttribute("hidden", "hidden");
+						}
+					}
+				}
+			});
+		}
+
+		try {
+			const cached = sessionStorage.getItem(cacheKey);
+			if (cached) {
+				const parsed = JSON.parse(cached);
+				if (parsed && parsed.ts && now - parsed.ts < ttl && parsed.stars) {
+					applyStars(parsed.stars);
+					return;
+				}
+			}
+		} catch (e) {
+			// ignore storage errors
+		}
+
+		fetch("https://api.github.com/users/cjhDuke/repos?per_page=100", {
+			headers: { Accept: "application/vnd.github+json" },
+		})
+			.then((res) => {
+				if (!res.ok) throw new Error("Network response was not ok");
+				return res.json();
+			})
+			.then((repos) => {
+				if (!Array.isArray(repos)) return;
+				const starsMap: Record<string, number> = {};
+				repos.forEach((repo) => {
+					if (repo && repo.full_name && typeof repo.stargazers_count === "number") {
+						starsMap[repo.full_name.toLowerCase()] = repo.stargazers_count;
+					}
+				});
+
+				try {
+					sessionStorage.setItem(
+						cacheKey,
+						JSON.stringify({ ts: now, stars: starsMap })
+					);
+				} catch (e) {
+					// ignore storage errors
+				}
+
+				applyStars(starsMap);
+			})
+			.catch(() => {
+				// Silently catch exceptions, keep default static build values
+			});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", syncGitHubStars);
+	} else {
+		syncGitHubStars();
+	}
+
+	document.addEventListener("astro:page-load", syncGitHubStars);
+	document.addEventListener("swup:page:view", syncGitHubStars);
+</script>
