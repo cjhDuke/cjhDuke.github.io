@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { getMoments } from "@/lib/personal/journal";
 import Pagination from "../components/control/Pagination.astro";
 import Discover from "../components/home/Discover.astro";
 import PostPage from "../components/PostPage.astro";
@@ -18,21 +17,18 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 
 const len = page.data.length;
-const latest = page.currentPage === 1 ? (await getMoments())[0] : null;
 ---
 
 <MainGridLayout>
     {page.currentPage === 1 && <Discover />}
-    {latest && <a href={url(`/moments/#${latest.slug}`)} class="card-base flex items-center gap-3 px-4 py-3 mt-3 mx-3 sm:mx-0 text-sm text-neutral-700 dark:text-neutral-200 hover:text-[var(--btn-content)]">
-        <strong class="text-[var(--btn-content)] shrink-0">最新动态</strong>
-        <span class="truncate">{latest.data.summary}</span>
-        <span class="ml-auto text-[var(--primary)]" aria-hidden="true">→</span>
-    </a>}
-    <div id="latest" class="scroll-mt-24 flex items-center justify-between gap-3 px-4 md:px-1 py-4 text-neutral-800 dark:text-neutral-100">
-        <h2 class="font-bold text-xl">{page.currentPage === 1 ? "最新文章" : "往期文章"}</h2>
-        <div class="flex items-center gap-5 font-medium text-sm text-[var(--btn-content)]">
-            <a data-random-post href={url('/archive/')} class="hover:underline">随机阅读 ↝</a>
-            <a href={url('/archive/')} class="hover:underline">全部归档 →</a>
+    <div id="latest" class="scroll-mt-24 flex items-center justify-between gap-3 px-4 md:px-1 pt-5 pb-3.5 text-neutral-800 dark:text-neutral-100">
+        <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-5 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>
+            <h2 class="font-bold text-xl tracking-tight">{page.currentPage === 1 ? "最新文章" : "往期文章"}</h2>
+        </div>
+        <div class="flex items-center gap-2 font-semibold text-xs text-[var(--btn-content)]">
+            <a data-random-post href={url('/archive/')} class="px-3 py-1.5 rounded-full bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] transition">随机阅读 ↝</a>
+            <a href={url('/archive/')} class="px-3 py-1.5 rounded-full bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] transition">全部归档 →</a>
         </div>
     </div>
     <PostPage page={page}></PostPage>

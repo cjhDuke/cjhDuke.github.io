@@ -1,174 +1,388 @@
 ---
+import { getMoments } from "@/lib/personal/journal";
 import { getSortedPosts } from "@utils/content-utils";
-import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { url } from "@utils/url-utils";
 
 const posts = await getSortedPosts();
-const logicPost = posts.find(
-	(entry) =>
-		entry.data.title.includes("数字逻辑") || entry.data.title.includes("逻辑"),
-);
-const topics = [
-	{
-		title: "光线追踪",
-		label: "实验室",
-		desc: "实时交互渲染",
-		icon: "mesh",
-		href: url("/lab/ray/"),
-	},
-	{
-		title: "汉诺塔",
-		label: "游乐场",
-		desc: "算法游戏与成就",
-		icon: "towers",
-		href: url("/play/"),
-	},
-	{
-		title: "作品集",
-		label: "项目",
-		desc: "开源与独立作品",
-		icon: "projects",
-		href: url("/projects/"),
-	},
-	{
-		title: logicPost?.data.title ?? "数字逻辑基础",
-		label: "文章",
-		desc: "计算机基础笔记",
-		icon: "logic",
-		href: logicPost ? getPostUrlBySlug(logicPost.slug) : url("/archive/"),
-	},
-];
+const moments = await getMoments();
+const latestMoment = moments[0] ?? null;
+const postCount = posts.length;
 ---
 
-<nav id="discover" aria-label="探索空间">
-	{topics.map((topic) => (
-		<a class="topic" href={topic.href}>
-			<span class="top-row">
-				<span class="icon" aria-hidden="true">
-					{topic.icon === "mesh" && (
-						<svg viewBox="0 0 48 48" fill="none">
-							<path d="M24 5 5 40h38L24 5Z" stroke="currentColor" stroke-width="1.5" />
-							<path d="m24 5-6.5 23h13L24 5ZM5 40l12.5-12h13L43 40M11.5 28h25" stroke="currentColor" stroke-width="1.3" />
-							<circle cx="24" cy="5" r="2.4" fill="#56B4D3" /><circle cx="5" cy="40" r="2.4" fill="#56B4D3" /><circle cx="43" cy="40" r="2.4" fill="#56B4D3" />
-						</svg>
-						)}
-					{topic.icon === "towers" && (
-						<svg viewBox="0 0 48 48" fill="none">
-							<path d="M5 40h38M11 38V14m13 24V9m13 29V19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-							<path d="M6 34h10v4H6z" fill="#F0A44B"/><path d="M8 28h6v6H8z" fill="#6BB7A8"/><path d="M9.5 22h3v6h-3z" fill="#D97878"/>
-							<path d="M19 33h8v5h-8z" fill="#6C9FD1"/><path d="M20 26h6v7h-6z" fill="#E5BD61"/><path d="M34 33h8v5h-8z" fill="#C581B8"/><path d="M35 26h6v7h-6z" fill="#E58C62"/><path d="M36.5 20h3v6h-3z" fill="#77B8A1"/>
-						</svg>
-						)}
-					{topic.icon === "projects" && (
-						<svg viewBox="0 0 48 48" fill="none">
-							<rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="1.7" />
-							<path d="M14 20h20M14 28h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-							<circle cx="10" cy="15" r="1.5" fill="#56B4D3" />
-							<circle cx="15" cy="15" r="1.5" fill="#E5BD61" />
-						</svg>
-						)}
-					{topic.icon === "logic" && (
-						<svg viewBox="0 0 48 48" fill="none">
-							<path d="M4 13h10m-10 11h10m-10 11h10m16-22h14m-14 11h14m-14 11h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-							<path d="M14 8h8a5 5 0 0 1 0 10h-8V8Zm0 11h8a5 5 0 0 1 0 10h-8V19Zm0 11h8a5 5 0 0 1 0 10h-8V30Z" stroke="currentColor" stroke-width="1.5" />
-							<circle cx="29" cy="13" r="2" fill="#56B4D3"/><circle cx="29" cy="24" r="2" fill="#E5BD61"/><circle cx="29" cy="35" r="2" fill="#D97878"/>
-						</svg>
-						)}
-				</span>
-				<span class="badge">
-					<span>{topic.label}</span>
-					<span class="arrow" aria-hidden="true">↗</span>
-				</span>
-			</span>
-			<span class="copy">
-				<span class="label">{topic.title}</span>
-				<span class="description">{topic.desc}</span>
-			</span>
+<section id="discover" class="bento-portal" aria-label="浮空岛门户与精选空间">
+	<!-- 主推大卡：浮空岛世界 + 站内洞察快捷入口 -->
+	<div class="bento-card bento-hero spotlight-card">
+		<a class="bento-hero-main" href={url("/world/")}>
+			<div class="bento-kicker">
+				<span class="spark" aria-hidden="true">✦</span>
+				<span>DIGITAL GARDEN · 浮空群岛</span>
+			</div>
+			<h2 class="bento-hero-title">探索浮空岛世界</h2>
+			<p class="bento-hero-desc">不止是技术博客——漫游 5 座浮空岛，体验图形学实验、小游戏、音乐与日常足迹。</p>
+			<span class="bento-cta">启程漫游 <span aria-hidden="true">→</span></span>
 		</a>
-	))}
-</nav>
+		<div class="bento-chips">
+			<a class="bento-chip" href={url("/graph/")}>
+				<span class="chip-dot" aria-hidden="true"></span>
+				<span>知识图谱</span>
+				<span class="chip-num">{postCount} 篇</span>
+			</a>
+			<a class="bento-chip" href={url("/stats/")}>
+				<span class="chip-dot" aria-hidden="true"></span>
+				<span>阅读统计</span>
+				<span class="chip-num">足迹 ↗</span>
+			</a>
+		</div>
+	</div>
+
+	<!-- 右上横向卡：图形学实验室 -->
+	<a class="bento-card bento-lab spotlight-card" href={url("/lab/ray/")}>
+		<span class="bento-icon" aria-hidden="true">
+			<svg viewBox="0 0 48 48" fill="none">
+				<path d="M24 5 5 40h38L24 5Z" stroke="currentColor" stroke-width="1.5" />
+				<path d="m24 5-6.5 23h13L24 5ZM5 40l12.5-12h13L43 40M11.5 28h25" stroke="currentColor" stroke-width="1.3" />
+				<circle cx="24" cy="5" r="2.4" fill="#56B4D3" /><circle cx="5" cy="40" r="2.4" fill="#56B4D3" /><circle cx="43" cy="40" r="2.4" fill="#56B4D3" />
+			</svg>
+		</span>
+		<span class="bento-copy">
+			<span class="bento-title">图形学实验室</span>
+			<span class="bento-desc">光线追踪、光栅化与贝塞尔曲线实时交互</span>
+		</span>
+		<span class="bento-badge"><span>实验</span><span class="arrow" aria-hidden="true">↗</span></span>
+	</a>
+
+	<!-- 右下双卡：游乐场 + 作品集 -->
+	<a class="bento-card bento-mini spotlight-card" href={url("/play/")}>
+		<span class="mini-top">
+			<span class="bento-icon sm" aria-hidden="true">
+				<svg viewBox="0 0 48 48" fill="none">
+					<path d="M5 40h38M11 38V14m13 24V9m13 29V19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+					<path d="M6 34h10v4H6z" fill="#F0A44B"/><path d="M8 28h6v6H8z" fill="#6BB7A8"/><path d="M9.5 22h3v6h-3z" fill="#D97878"/>
+					<path d="M19 33h8v5h-8z" fill="#6C9FD1"/><path d="M20 26h6v7h-6z" fill="#E5BD61"/><path d="M34 33h8v5h-8z" fill="#C581B8"/><path d="M35 26h6v7h-6z" fill="#E58C62"/><path d="M36.5 20h3v6h-3z" fill="#77B8A1"/>
+				</svg>
+			</span>
+			<span class="bento-badge"><span>游乐场</span><span class="arrow" aria-hidden="true">↗</span></span>
+		</span>
+		<span class="bento-copy">
+			<span class="bento-title">汉诺塔与小游戏</span>
+			<span class="bento-desc">算法互动与本地成就</span>
+		</span>
+	</a>
+
+	<a class="bento-card bento-mini spotlight-card" href={url("/projects/")}>
+		<span class="mini-top">
+			<span class="bento-icon sm" aria-hidden="true">
+				<svg viewBox="0 0 48 48" fill="none">
+					<rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="1.7" />
+					<path d="M14 20h20M14 28h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+					<circle cx="10" cy="15" r="1.5" fill="#56B4D3" />
+					<circle cx="15" cy="15" r="1.5" fill="#E5BD61" />
+				</svg>
+			</span>
+			<span class="bento-badge"><span>作品集</span><span class="arrow" aria-hidden="true">↗</span></span>
+		</span>
+		<span class="bento-copy">
+			<span class="bento-title">开源与独立项目</span>
+			<span class="bento-desc">C++ · 渲染器 · Godot</span>
+		</span>
+	</a>
+
+	<!-- 底部全宽动态条：无缝融入 Bento -->
+	{latestMoment && (
+		<a class="bento-card bento-moment spotlight-card" href={url(`/moments/#${latestMoment.slug}`)}>
+			<span class="moment-pill">
+				<span class="pulse-dot" aria-hidden="true"></span>
+				<span>最新动态</span>
+			</span>
+			<span class="moment-text">{latestMoment.data.summary}</span>
+			<span class="moment-go" aria-hidden="true">全部碎碎念 →</span>
+		</a>
+	)}
+</section>
 <a class="world-entry" href={url("/world/")}>✦ 探索浮空岛 →</a>
 
 <style>
-	.world-entry { display:none }
-	@media (max-width:1023px) and (max-height:570px), (max-height:400px) {
-		.world-entry { display:block; padding:12px; text-align:center; color:var(--primary); background:var(--card-bg); border-radius:1rem }
+	.world-entry { display: none; }
+	@media (max-width: 1023px) and (max-height: 570px), (max-height: 400px) {
+		.world-entry { display: block; margin-top: 10px; padding: 12px; text-align: center; color: var(--primary); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: 1rem; backdrop-filter: blur(14px); }
 	}
-	#discover {
+	.bento-portal {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 		gap: 12px;
 		scroll-margin-top: 6rem;
 	}
-	@media (max-width: 960px) {
-		#discover {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.topic {
+	.bento-card {
 		min-width: 0;
+		border-radius: 20px;
+		background: var(--glass-surface);
+		backdrop-filter: blur(18px) saturate(145%);
+		-webkit-backdrop-filter: blur(18px) saturate(145%);
+		border: 1px solid var(--glass-border);
+		box-shadow: var(--glass-shadow);
+		color: inherit;
+		text-decoration: none;
+	}
+	.bento-card:hover {
+		transform: translateY(-2px);
+	}
+
+	/* 主推浮空岛卡 */
+	.bento-hero {
+		grid-column: span 3;
+		grid-row: span 2;
+		padding: 18px 20px 16px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 14px;
+		background:
+			radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 62%),
+			var(--glass-surface);
+	}
+	.bento-hero-main {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.bento-kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		width: fit-content;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		padding: 4px 10px;
+		border-radius: 999px;
+		color: var(--primary);
+		background: color-mix(in srgb, var(--primary) 12%, transparent);
+	}
+	.bento-hero-title {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 800;
+		line-height: 1.25;
+		color: var(--deep-text);
+	}
+	:global(.dark) .bento-hero-title { color: #f2f9ff; }
+	.bento-hero-desc {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.6;
+		color: rgb(0 0 0 / 60%);
+	}
+	:global(.dark) .bento-hero-desc { color: rgb(255 255 255 / 68%); }
+	.bento-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 2px;
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--primary);
+	}
+	.bento-hero-main:hover .bento-cta span {
+		transform: translateX(3px);
+		display: inline-block;
+	}
+	.bento-chips {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		padding-top: 10px;
+		border-top: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+	}
+	.bento-chip {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 7px 10px;
+		border-radius: 12px;
+		font-size: 12px;
+		font-weight: 650;
+		color: var(--deep-text);
+		background: color-mix(in srgb, var(--primary) 8%, transparent);
+		transition: background 180ms ease, transform 160ms ease;
+	}
+	:global(.dark) .bento-chip { color: #e8f5ff; }
+	.bento-chip:hover {
+		background: color-mix(in srgb, var(--primary) 16%, transparent);
+		transform: translateY(-1px);
+	}
+	.chip-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--primary);
+		flex: none;
+	}
+	.chip-num {
+		margin-left: auto;
+		font-size: 11px;
+		color: var(--primary);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	/* 右上实验室横卡 */
+	.bento-lab {
+		grid-column: span 3;
+		padding: 15px 16px;
+		display: flex;
+		align-items: center;
+		gap: 13px;
+	}
+
+	/* 右下双小卡 */
+	.bento-mini {
+		grid-column: span 3;
+		padding: 14px 15px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 10px;
-		padding: 13px 14px;
-		border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
-		border-radius: 18px;
-		background: var(--card-bg);
-		box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 8%, transparent);
-		transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 	}
-	.topic:hover {
-		transform: translateY(-2px);
-		border-color: color-mix(in srgb, var(--primary) 38%, transparent);
-		box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 14%, transparent);
+	@media (min-width: 901px) {
+		.bento-mini {
+			grid-column: span 1.5;
+		}
+		.bento-portal {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		.bento-hero { grid-column: span 6; }
+		.bento-lab { grid-column: span 6; }
+		.bento-mini { grid-column: span 3; }
+		.bento-moment { grid-column: span 12; }
 	}
-	.top-row {
+	.mini-top {
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: 8px;
 	}
-	.icon {
-		width: 40px;
-		height: 40px;
-		flex: 0 0 40px;
+	.bento-icon {
+		width: 44px;
+		height: 44px;
+		flex: 0 0 44px;
 		display: grid;
 		place-items: center;
-		border-radius: 12px;
+		border-radius: 13px;
 		color: var(--primary);
-		background: color-mix(in srgb, var(--primary) 9%, transparent);
+		background: color-mix(in srgb, var(--primary) 11%, transparent);
 	}
-	.icon svg { width: 28px; height: 28px; }
-	.badge {
+	.bento-icon svg { width: 30px; height: 30px; }
+	.bento-icon.sm { width: 38px; height: 38px; flex-basis: 38px; border-radius: 11px; }
+	.bento-icon.sm svg { width: 26px; height: 26px; }
+
+	.bento-copy { min-width: 0; display: grid; gap: 3px; flex: 1; }
+	.bento-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 15px;
+		font-weight: 750;
+		color: var(--deep-text);
+	}
+	:global(.dark) .bento-title { color: #edf8ff; }
+	.bento-desc {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 12px;
+		color: rgb(0 0 0 / 54%);
+	}
+	:global(.dark) .bento-desc { color: rgb(255 255 255 / 58%); }
+
+	.bento-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 3px;
-		font-size: 11px;
-		font-weight: 600;
-		line-height: 1;
-		padding: 5px 8px;
+		padding: 5px 9px;
 		border-radius: 999px;
+		font-size: 11px;
+		font-weight: 650;
+		line-height: 1;
 		color: var(--primary);
 		background: color-mix(in srgb, var(--primary) 12%, transparent);
 		white-space: nowrap;
+		flex: none;
 	}
-	.arrow { font-size: 11px; opacity: .7; transition: transform 160ms ease; }
-	.topic:hover .arrow { transform: translate(1px, -1px); }
-	.copy { min-width: 0; display: grid; gap: 3px; }
-	.label { overflow: hidden; color: var(--deep-text); font-size: 15px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-	:global(.dark) .label { color: #edf8ff; }
-	.description { overflow: hidden; color: rgb(0 0 0 / 54%); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-	:global(.dark) .description { color: rgb(255 255 255 / 56%); }
+	.arrow { transition: transform 160ms ease; }
+	.bento-card:hover .arrow { transform: translate(1.5px, -1.5px); }
+
+	/* 底部融合动态条 */
+	.bento-moment {
+		grid-column: 1 / -1;
+		padding: 11px 16px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 13px;
+	}
+	.moment-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 3px 9px;
+		border-radius: 999px;
+		font-size: 11.5px;
+		font-weight: 700;
+		color: var(--primary);
+		background: color-mix(in srgb, var(--primary) 12%, transparent);
+		flex: none;
+	}
+	.pulse-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #38b27c;
+		box-shadow: 0 0 0 3px rgb(56 178 124 / 22%);
+	}
+	.moment-text {
+		min-width: 0;
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: rgb(0 0 0 / 74%);
+	}
+	:global(.dark) .moment-text { color: rgb(255 255 255 / 80%); }
+	.moment-go {
+		flex: none;
+		font-size: 12px;
+		font-weight: 650;
+		color: var(--primary);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 900px) {
+		.bento-portal {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+		.bento-hero, .bento-lab, .bento-moment {
+			grid-column: span 2;
+			grid-row: auto;
+		}
+		.bento-mini {
+			grid-column: span 1;
+		}
+	}
 	@media (max-width: 640px) {
-		#discover { gap: 8px; padding: 0 12px; }
-		.topic { gap: 8px; padding: 11px 12px; border-radius: 14px; }
-		.icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; }
-		.icon svg { width: 24px; height: 24px; }
-		.label { font-size: 14px; }
-		.description { font-size: 11.5px; }
+		.bento-portal { padding: 0 12px; gap: 9px; }
+		.bento-card { border-radius: 16px; }
+		.bento-hero { padding: 15px 15px 13px; }
+		.bento-hero-title { font-size: 18px; }
+		.bento-mini { padding: 12px; }
+		.bento-title { font-size: 14px; }
+		.bento-desc { font-size: 11.5px; }
+		.moment-go { display: none; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.topic, .arrow { transition: none; }
-		.topic:hover, .topic:hover .arrow { transform: none; }
+		.bento-card:hover, .bento-chip:hover { transform: none; }
+		.arrow { transition: none; }
 	}
 </style>

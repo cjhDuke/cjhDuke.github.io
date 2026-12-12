@@ -7,7 +7,8 @@
 .lab-heading p,.lab-catalog p{margin-top:.4rem;color:var(--soft);font-size:.94rem}
 .lab nav a,.lab-post,.lab strong{color:var(--accent);font-weight:650}
 .lab-catalog{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem}
-.lab-catalog section{position:relative}
+.lab-catalog section{position:relative;transition:transform 220ms cubic-bezier(.22,1,.36,1),box-shadow 220ms ease,border-color 220ms ease}
+.lab-catalog section:hover{transform:translateY(-2px);border-color:var(--glass-border-hover);box-shadow:var(--glass-shadow-hover)}
 .lab-catalog .lab-launch{height:100%;display:flex;flex-direction:column}
 .lab-catalog .lab-launch div{display:flex;flex:1;flex-direction:column}
 .lab-catalog .lab-launch strong{padding-top:1.35rem;margin-top:auto}
@@ -27,13 +28,14 @@
 .lab a.lab-launch:hover{text-decoration:none}
 .lab-work{display:grid;grid-template-columns:minmax(0,1fr) 13.2rem;align-items:start;gap:var(--gap);margin:1.25rem 0}
 .lab-stage,.lab-controls{min-width:0}
-.lab-stage :is(canvas,svg){display:block;width:100%;border-radius:.85rem;touch-action:none}
+.lab-stage :is(canvas,svg){display:block;width:100%;border-radius:.95rem;touch-action:none;border:1px solid var(--glass-border);box-shadow:var(--glass-shadow)}
 .lab-controls{display:grid;gap:12px;font-size:.91rem}
 .lab-controls label{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .lab-controls input[type=range]{width:100%;min-width:0}
 .lab-controls input{accent-color:var(--accent)}
-.lab button,.lab select{background:var(--paper);color:var(--accent);border-radius:.62rem;padding:.46rem .7rem;cursor:pointer;min-height:2.35rem;font-weight:600}
-.lab button[aria-pressed=true]{background:var(--accent);color:var(--card-bg)}
+.lab button,.lab select{background:var(--paper);color:var(--accent);border:1px solid color-mix(in srgb,var(--primary) 16%,transparent);border-radius:.7rem;padding:.46rem .75rem;cursor:pointer;min-height:2.35rem;font-weight:600;transition:transform 140ms ease,box-shadow 160ms ease,background 160ms ease}
+.lab button:active{transform:scale(.97)}
+.lab button[aria-pressed=true]{background:var(--accent);color:var(--card-bg);box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 28%,transparent)}
 .lab button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .lab output{font-variant-numeric:tabular-nums}
 .lab-notes{border-top:1px solid var(--line-divider);padding-top:1rem}

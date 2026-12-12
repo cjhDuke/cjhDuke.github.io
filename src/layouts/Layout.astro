@@ -608,3 +608,29 @@ if (progressBar && !progressBar.dataset.ready) {
     updateReadingProgress();
 }
 </script>
+
+
+<script>
+const rootEl = document.documentElement;
+if (!rootEl.dataset.uiEffectsReady) {
+    rootEl.dataset.uiEffectsReady = "true";
+    const syncScrollState = () => {
+        rootEl.toggleAttribute("data-scrolled", window.scrollY > 24);
+    };
+    window.addEventListener("scroll", syncScrollState, { passive: true });
+    document.addEventListener("swup:page:view", syncScrollState);
+    syncScrollState();
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.addEventListener("pointermove", (event) => {
+        if (reducedMotion.matches || event.pointerType === "touch") return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const card = target.closest<HTMLElement>(".spotlight-card");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    }, { passive: true });
+}
+</script>
