@@ -1,4 +1,5 @@
 ---
+import { url } from "@utils/url-utils";
 import { siteConfig } from "../../config";
 ---
 
@@ -7,7 +8,7 @@ import { siteConfig } from "../../config";
     <p>{siteConfig.subtitle}</p>
     <div class="actions">
         <a href="#latest" data-no-swup>阅读文章 <span aria-hidden="true">↓</span></a>
-        <a href="#discover" data-no-swup><span aria-hidden="true">✦</span> 探索专题</a>
+        <a href={url("/world/")}><span aria-hidden="true">✦</span> 探索浮空岛</a>
     </div>
 </section>
 

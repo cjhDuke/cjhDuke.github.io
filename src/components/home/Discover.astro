@@ -51,8 +51,13 @@ const topics = [
 		</a>
 	))}
 </nav>
+<a class="world-entry" href={url("/world/")}>✦ 探索浮空岛 →</a>
 
 <style>
+	.world-entry { display:none }
+	@media (max-width:1023px) and (max-height:570px), (max-height:400px) {
+		.world-entry { display:block; padding:12px; text-align:center; color:var(--primary); background:var(--card-bg); border-radius:1rem }
+	}
 	#discover {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));

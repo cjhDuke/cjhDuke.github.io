@@ -1,6 +1,12 @@
 ---
 import { Icon } from "astro-icon/components";
-import { insightLinks, laboratory, playground, portfolio, sections } from "@/lib/personal/sections";
+import {
+	insightLinks,
+	laboratory,
+	playground,
+	portfolio,
+	sections,
+} from "@/lib/personal/sections";
 import { type NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
@@ -13,8 +19,12 @@ interface Props {
 const links = Astro.props.links;
 const randomPostUrl = Astro.props.randomPostUrl;
 const archiveCurrent = Astro.props.archiveCurrent;
-const archiveLink = links.find((link) => link.url.replace(/\/$/, "") === "/archive");
-const primaryLinks = links.filter((link) => link.url !== "/about/" && link !== archiveLink);
+const archiveLink = links.find(
+	(link) => link.url.replace(/\/$/, "") === "/archive",
+);
+const primaryLinks = links.filter(
+	(link) => link.url !== "/about/" && link !== archiveLink,
+);
 ---
 <div id="nav-menu-panel" class="float-panel float-panel-closed absolute right-4 top-[4.75rem] z-[60] max-h-[calc(100vh-5.5rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto px-2 py-2 transition-all md:hidden text-neutral-800 dark:text-neutral-100" aria-label="移动导航菜单" aria-hidden="true">
     {archiveLink && <div class="px-3 pb-1 pt-2 text-xs font-bold text-black/45 dark:text-white/45">文章</div>}

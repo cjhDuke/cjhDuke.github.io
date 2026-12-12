@@ -20,38 +20,43 @@ const className = Astro.props.class;
 const isPostsRoute = Astro.url.pathname.startsWith(url("/posts/"));
 const maxLevel = siteConfig.toc.depth; // should be 4
 
-const filteredHeadings = headings.filter((heading) => heading.depth < minDepth + maxLevel);
+const filteredHeadings = headings.filter(
+	(heading) => heading.depth < minDepth + maxLevel,
+);
 
 interface TocNode {
-    heading: MarkdownHeading;
-    level: number;
-    children: TocNode[];
+	heading: MarkdownHeading;
+	level: number;
+	children: TocNode[];
 }
 
 // Build nested tree structure
-function buildTree(items: MarkdownHeading[]): { rootNodes: TocNode[], flatList: { heading: MarkdownHeading, level: number }[] } {
-    const rootNodes: TocNode[] = [];
-    const stack: { node: TocNode; depth: number }[] = [];
-    const flatList: { heading: MarkdownHeading, level: number }[] = [];
+function buildTree(items: MarkdownHeading[]): {
+	rootNodes: TocNode[];
+	flatList: { heading: MarkdownHeading; level: number }[];
+} {
+	const rootNodes: TocNode[] = [];
+	const stack: { node: TocNode; depth: number }[] = [];
+	const flatList: { heading: MarkdownHeading; level: number }[] = [];
 
-    for (const heading of items) {
-        const level = heading.depth - minDepth; // 0, 1, 2, 3
-        const node: TocNode = { heading, level, children: [] };
-        flatList.push({ heading, level });
+	for (const heading of items) {
+		const level = heading.depth - minDepth; // 0, 1, 2, 3
+		const node: TocNode = { heading, level, children: [] };
+		flatList.push({ heading, level });
 
-        while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
-            stack.pop();
-        }
+		while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
+			stack.pop();
+		}
 
-        if (stack.length === 0) {
-            rootNodes.push(node);
-        } else {
-            stack[stack.length - 1].node.children.push(node);
-        }
-        stack.push({ node, depth: heading.depth });
-    }
+		if (stack.length === 0) {
+			rootNodes.push(node);
+		} else {
+			stack[stack.length - 1].node.children.push(node);
+		}
+		stack.push({ node, depth: heading.depth });
+	}
 
-    return { rootNodes, flatList };
+	return { rootNodes, flatList };
 }
 
 const { rootNodes } = buildTree(filteredHeadings);
@@ -133,22 +138,6 @@ class TableOfContents extends HTMLElement {
             // Find visible ancestor anchor if target entry is hidden (offsetParent === null or rect.height === 0)
             let minAnchor = this.tocEntries[min];
             let maxAnchor = this.tocEntries[max];
-
-            function getVisibleAnchor(anchor: HTMLAnchorElement, container: HTMLElement | null): HTMLAnchorElement {
-                let curr: HTMLElement | null = anchor;
-                while (curr && curr !== container) {
-                    if (curr instanceof HTMLElement && (curr.offsetParent === null || curr.getBoundingClientRect().height === 0)) {
-                        // Find parent item or container wrapper that is visible
-                        const parentContainer = curr.closest('.toc-children');
-                        if (parentContainer) {
-                            const parentItem = parentContainer.previousElementSibling?.querySelector('a') as HTMLAnchorElement;
-                            if (parentItem) return getVisibleAnchor(parentItem, container);
-                        }
-                    }
-                    curr = curr.parentElement;
-                }
-                return anchor;
-            }
 
             // Also check if tocEntries[min] itself is visible
             if (minAnchor.offsetParent === null || minAnchor.getBoundingClientRect().height === 0) {
@@ -256,7 +245,7 @@ class TableOfContents extends HTMLElement {
     handleToggleClick = (event: Event) => {
         const btn = event
             .composedPath()
-            .find((element) => element instanceof HTMLButtonElement && element.classList.contains("toc-toggle"));
+            .find((element): element is HTMLButtonElement => element instanceof HTMLButtonElement && element.classList.contains("toc-toggle"));
 
         if (btn) {
             event.preventDefault();
@@ -339,7 +328,7 @@ class TableOfContents extends HTMLElement {
             this.observer.unobserve(section)
         );
         this.observer.disconnect();
-        this.tocEl?.removeEventListener("click", this.handleAnchorClick);
+        this.tocEl?.removeEventListener("click", this.handleAnchorClick, true);
         this.tocEl?.removeEventListener("click", this.handleToggleClick);
     };
 }

@@ -29,6 +29,8 @@
 - [P5 图形学实验室](LAB.md) 记录实验注册、按需加载和笔记互链。
 - [P6 知识图谱与统计](INSIGHTS.md) 记录文章关系、统计口径和本地阅读足迹。
 - [P7 浮空岛伙伴与终端](ISLAND.md) 记录云狐交互、彩蛋存档与站内命令。
+- [P8 浮空群岛](../verification/p8/README.md) 记录地图入口、按需加载、探索进度和验收方式。
+- [P9 回归与性能](../verification/p9/README.md) 记录横幅编码、搜索及图片按需加载、Swup 清理约定和本地测试基线。
 - `src/content/posts/`：博客文章 Markdown 文件目录。
 - `src/content/spec/about.md`：个人介绍页面（About）。
 - `src/plugins/remark-mark-highlight.mjs`：自定义 remark 插件（支持 `==高亮==` 语法）。

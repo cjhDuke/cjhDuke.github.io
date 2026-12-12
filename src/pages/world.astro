@@ -1,0 +1,144 @@
+---
+import CloudFox from "@components/island/CloudFox.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import {
+	insightLinks,
+	laboratory,
+	lifeLinks,
+	playground,
+	portfolio,
+} from "@/lib/personal/sections";
+import { islandIds } from "@/lib/world/visits";
+import "@/styles/world.css";
+
+const destinations = {
+	archive: {
+		name: "藏书岛",
+		tip: "从课程笔记读起，或按专题挑一篇。",
+		links: [
+			{ name: "文章归档", url: "/archive/" },
+			{ name: "探索专题", url: "/#discover" },
+		],
+	},
+	home: {
+		name: "风车镇",
+		tip: "看看近况，翻翻相册，听一首歌。",
+		links: [...lifeLinks, portfolio],
+	},
+	play: {
+		name: "欢乐湾",
+		tip: "玩一局小游戏，挑战今日关卡。",
+		links: [playground],
+	},
+	lab: {
+		name: "棱镜岛",
+		tip: "追踪一束光，或动手画一条贝塞尔曲线。",
+		links: [laboratory],
+	},
+	graph: {
+		name: "观星台",
+		tip: "沿着文章之间的连线，寻找下一篇。",
+		links: insightLinks,
+	},
+};
+---
+<MainGridLayout title="浮空群岛" description="跟云团逛逛五座浮空岛，探索笔记、生活、游戏与图形学实验。">
+<duke-world class="world" data-pagefind-body>
+    <div class="tools" data-pagefind-ignore>
+        <a href={url("/")}>← 博客首页</a>
+        <select aria-label="全站天空场景" hidden>
+            <option value="auto">跟随时间</option><option value="system">跟随系统</option>
+            <option value="dawn">晨曦</option><option value="day">晴昼</option>
+            <option value="dusk">暮色</option><option value="night">星夜</option>
+        </select>
+        <button data-toggle hidden>列表模式</button>
+    </div>
+    <small>DUKE’S FLOATING WORLD</small><h1>浮空群岛</h1>
+    <div class="world-map" hidden>
+        <svg class="routes" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M180 110Q300 80 500 220Q670 80 820 110M250 365Q325 400 500 220Q665 350 750 365M180 110Q80 300 250 365M820 110Q932 260 750 365"/>
+        </svg>
+        {islandIds.map(id=><button class="isle" aria-controls={"port-"+id}>
+            <svg aria-hidden="true" viewBox="0 0 240 200"><use href={url("/images/world/islands.svg")+"#"+id}/></svg>
+            <span>{destinations[id].name}</span>
+        </button>)}
+    </div>
+    <div class="harbor" aria-live="polite">
+        <div class="guide" hidden data-fox-still><CloudFox prefix="world"/></div>
+        {islandIds.map(id=><section id={"port-"+id}>
+            <div><h2>{destinations[id].name}</h2><p>{destinations[id].tip}</p></div>
+            <nav aria-label={destinations[id].name}>
+                {destinations[id].links.map(link=><a href={url(link.url)} data-no-swup={link.url.includes("#") || undefined}>{link.name} →</a>)}
+            </nav>
+        </section>)}
+    </div>
+    <div class="log" data-pagefind-ignore hidden>
+        <span data-count aria-live="polite"></span>
+        <button data-island-book></button>
+        <a href={url("/play/")} data-earned></a>
+    </div>
+    <world-loader hidden></world-loader>
+</duke-world>
+</MainGridLayout>
+<style>
+    :global(#main-grid:has(.world) #sidebar){display:none}
+    :global(body:has(.world) .fox-dock){display:none}
+    :global(#swup-container:has(.world)){grid-column:1/-1}
+    /* Use the persistent sky for both direct loads and Swup navigation. */
+    :global(body:has(duke-world) #banner-wrapper){
+        position:fixed!important;top:0!important;height:100dvh!important;transform:none!important;transition:none!important
+    }
+    :global(body:has(duke-world) #banner){
+        height:100%!important;transform:none!important;transition:none!important
+    }
+    :global(body:has(duke-world) #sky .outpost){display:none}
+    :global(body:has(duke-world) #sky .orb){left:15%;top:22%}
+    :global(body:has(duke-world) #sky .airship){top:18%;left:80%}
+    :global(body:has(duke-world) #top-row){height:4.5rem}
+    :global(body:has(duke-world) #main-panel){top:4.5rem!important}
+    :global(body:has(duke-world) #main-grid){transform:none}
+    :global(body:has(duke-world) #main-grid .footer){
+        background:var(--card-bg);border-radius:var(--radius-large);margin:1rem auto;max-width:980px
+    }
+    .world{display:block;container-type:inline-size;position:relative;--world-ink:#164663;--world-paper:#fffffff0;color:var(--world-ink);padding:1rem 3%}
+    .world [hidden]{display:none!important}
+    :global(html.dark) .world{--world-ink:#edf6ff;--world-paper:#142542f5}
+    .world .tools a{background:var(--world-paper);border-radius:2rem;padding:.55rem 1rem}
+    .world :is(h1,small){color:white;text-shadow:0 2px 9px #16344dba,0 1px 2px #16344d99}
+    @container (min-width:780px){
+        .tools{position:absolute;inset:1.8rem 3% auto;z-index:1;pointer-events:none}
+        .tools>*{pointer-events:auto}
+        .world-map{height:clamp(415px,calc(100svh - 22rem),690px)}
+    }
+    @media(max-width:800px){
+        :global(body:has(duke-world) #sky .orb){top:21%;left:9%}
+        :global(body:has(duke-world) #sky .airship){top:20%;left:84%}
+        .world .tools a{padding:.55rem .65rem}
+    }
+    .tools,.log,.harbor,section,nav{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .tools,.log{font-size:.875rem;font-weight:600}
+    .tools a{margin-right:auto}
+    .tools :is(button,select),nav a,.log>*{background:var(--world-paper);border-radius:2rem;padding:.55rem 1rem;color:inherit;cursor:pointer}
+    .log{justify-content:center;margin-top:.8rem}
+    .log span{cursor:default}
+    .world :is(a,button,select):focus-visible{outline:3px solid #ff7940;outline-offset:2px}
+    small,h1{text-align:center;letter-spacing:.18em}
+    small{display:block;font:bold 12px Georgia;margin-top:.7rem}
+    h1{font-size:clamp(26px,3.6cqw,44px);font-weight:bold}
+    .harbor{max-width:980px;margin:auto;background:var(--world-paper);border-radius:20px;padding:1rem 1.4rem;box-shadow:0 8px 32px #1138591a}
+    .guide{width:76px}
+    section{flex:1 1 75%;justify-content:space-between}
+    h2{font-size:1.2rem;font-weight:bold}
+    p,nav{font-size:14px}
+    nav a{color:white;background:#17577c}
+    nav a:hover,.log :is(a,button):hover{color:#123755;background:#ffe299}
+    @container(max-width:560px){
+        .tools,.log{font-size:12px;gap:4px}
+        .tools :is(button,select),.log>*{padding:9px 7px}
+        .guide{width:16%;align-self:flex-start}
+        .harbor{padding:12px;gap:6px}
+        nav{gap:5px}
+        nav a{padding:9px 10px}
+    }
+</style>

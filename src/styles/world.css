@@ -1,0 +1,196 @@
+/* P8 floating world map. All presentation is scoped to the map component. */
+.world-map {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(415px, 60svh, 660px);
+  min-height: 415px;
+}
+
+.world-map > svg.routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: 2 11;
+  stroke-linecap: round;
+  opacity: .84;
+  pointer-events: none;
+  animation: world-route-flow 22s linear infinite;
+}
+
+.world-map > button.isle {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 44%;
+  display: grid;
+  justify-items: center;
+  width: min(24%, 30vh);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--world-ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.world-map > button.isle:nth-of-type(1) {
+  left: 50%;
+  top: 44%;
+  width: min(32%, 39vh);
+}
+.world-map > button.isle:nth-of-type(2) { left: 18%; top: 22%; }
+.world-map > button.isle:nth-of-type(3) { left: 25%; top: 73%; }
+.world-map > button.isle:nth-of-type(4) { left: 82%; top: 22%; }
+.world-map > button.isle:nth-of-type(5) { left: 75%; top: 73%; }
+
+.world-map > button.isle > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.2;
+  overflow: visible;
+  filter: drop-shadow(0 12px 12px color-mix(in srgb, var(--world-ink) 20%, transparent));
+  animation: world-isle-float 6s ease-in-out infinite alternate;
+  transition: filter .2s ease, transform .2s ease;
+}
+
+.world-map > button.isle > span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  max-width: 100%;
+  margin-top: -8%;
+  padding: 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--world-ink) 10%, transparent);
+  border-radius: 30px;
+  background: var(--world-paper);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--world-ink) 15%, transparent);
+  color: var(--world-ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.world-map > button.isle:is(:hover, :focus-visible, [aria-pressed="true"]) > span {
+  background: #ffe6a8;
+  color: #123755;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--world-ink) 22%, transparent);
+}
+
+.world-map > button.isle:focus-visible {
+  outline: 3px solid #ff7940;
+  outline-offset: 5px;
+}
+
+.world-map > button.isle:focus-visible > svg,
+.world-map > button.isle:hover > svg {
+  filter: drop-shadow(0 15px 14px color-mix(in srgb, var(--world-ink) 30%, transparent));
+}
+
+.world-map > button.isle[aria-pressed="true"] > span::before {
+  content: "✦";
+  font-size: .9em;
+}
+
+.world-map > button.isle[data-visited="true"] > span::after {
+  content: "✓";
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #b6efda;
+  color: #145a4a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.world.is-list .world-map {
+  display: grid;
+  height: auto;
+  min-height: 0;
+  max-width: 620px;
+  margin: 26px auto;
+  gap: 10px;
+}
+.world.is-list .world-map > svg.routes,
+.world.is-list .world-map > button.isle > svg {
+  display: none;
+}
+.world.is-list .world-map > button.isle {
+  position: static;
+  display: block;
+  width: 100%;
+  transform: none;
+}
+.world.is-list .world-map > button.isle > span {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  white-space: normal;
+}
+
+@keyframes world-route-flow {
+  to { stroke-dashoffset: -104; }
+}
+@keyframes world-isle-float {
+  to { transform: translateY(-7px); }
+}
+
+@container (max-width: 700px) {
+  .world-map {
+    height: clamp(390px, 116cqw, 540px);
+    min-height: 390px;
+  }
+  .world-map > button.isle { width: min(39%, 210px); }
+  .world-map > button.isle:nth-of-type(1) {
+    top: 45%;
+    width: min(44%, 236px);
+  }
+  .world-map > button.isle:nth-of-type(2),
+  .world-map > button.isle:nth-of-type(3) { left: 21%; }
+  .world-map > button.isle:nth-of-type(4),
+  .world-map > button.isle:nth-of-type(5) { left: 79%; }
+  .world-map > button.isle:nth-of-type(3),
+  .world-map > button.isle:nth-of-type(5) { top: 78%; }
+  .world-map > button.isle > span {
+    gap: .35em;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .world-map > button.isle[data-visited="true"] > span::after {
+    padding-inline: 5px;
+    font-size: 9px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .world-map > svg.routes,
+  .world-map > button.isle > svg {
+    animation: none;
+  }
+  .world-map > button.isle > svg,
+  .world-map > button.isle > span { transition: none; }
+}
+
+.world.is-static .world-map > svg.routes,
+.world.is-static .world-map > button.isle > svg {
+  animation: none;
+}
+.world.is-static .world-map > button.isle > svg,
+.world.is-static .world-map > button.isle > span {
+  transition: none;
+}

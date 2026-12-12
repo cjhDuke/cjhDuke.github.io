@@ -1,23 +1,22 @@
 ---
 import type { MarkdownHeading } from "astro";
-import { url } from "../../utils/url-utils";
-import TOCItem from "./TOCItem.astro";
 
 interface TocNode {
-    heading: MarkdownHeading;
-    level: number;
-    children: TocNode[];
+	heading: MarkdownHeading;
+	level: number;
+	children: TocNode[];
 }
 
 interface Props {
-    node: TocNode;
-    minDepth: number;
-    maxLevel: number;
-    rootNodesCount: number;
-    heading1CountObj: { count: number };
+	node: TocNode;
+	minDepth: number;
+	maxLevel: number;
+	rootNodesCount: number;
+	heading1CountObj: { count: number };
 }
 
-const { node, minDepth, maxLevel, rootNodesCount, heading1CountObj } = Astro.props;
+const { node, minDepth, maxLevel, rootNodesCount, heading1CountObj } =
+	Astro.props;
 const { heading, level, children } = node;
 const hasChildren = children && children.length > 0;
 
@@ -41,7 +40,7 @@ const isExpanded = level === 0 && rootNodesCount === 1;
             <button
                 type="button"
                 class="toc-toggle shrink-0 w-5 h-5 flex items-center justify-center text-30 hover:text-50 transition rounded-lg mr-1 cursor-pointer"
-                aria-expanded={isExpanded.toString()}
+                aria-expanded={isExpanded}
                 aria-label="展开/收起子目录"
             >
                 <svg class:list={["w-3.5 h-3.5 transition-transform duration-200", { "rotate-90": isExpanded }]} fill="none" stroke="currentColor" viewBox="0 0 24 24">

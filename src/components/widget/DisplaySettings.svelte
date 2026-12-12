@@ -2,7 +2,15 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { applyReadingOptions, getAppearance, getDefaultHue, getHue, readReadingOptions, setAppearance, setHue } from "@utils/setting-utils";
+import {
+	applyReadingOptions,
+	getAppearance,
+	getDefaultHue,
+	getHue,
+	readReadingOptions,
+	setAppearance,
+	setHue,
+} from "@utils/setting-utils";
 import { onMount } from "svelte";
 import { siteConfig } from "@/config";
 import { getIsland, setFox } from "@/lib/island/state";
@@ -19,7 +27,9 @@ function syncAppearance() {
 }
 
 onMount(() => {
-	const syncFox = () => { fox = getIsland().visible; };
+	const syncFox = () => {
+		fox = getIsland().visible;
+	};
 	syncFox();
 	window.addEventListener("island:change", syncFox);
 	return () => window.removeEventListener("island:change", syncFox);
@@ -31,7 +41,10 @@ onMount(() => {
 });
 
 function updateSky(event: Event) {
-	if (event.target instanceof HTMLSelectElement && event.target.name === "appearance") {
+	if (
+		event.target instanceof HTMLSelectElement &&
+		event.target.name === "appearance"
+	) {
 		setAppearance(appearance);
 		return;
 	}
@@ -41,7 +54,13 @@ function updateSky(event: Event) {
 
 function resetDisplay() {
 	setFox(true);
-	sky = { skyTime: "auto", motion: "auto", seasonal: true, clicks: false, parallax: true };
+	sky = {
+		skyTime: "auto",
+		motion: "auto",
+		seasonal: true,
+		clicks: false,
+		parallax: true,
+	};
 	saveSky(sky);
 	setAppearance("auto");
 	reading = { size: 17, plane: false };

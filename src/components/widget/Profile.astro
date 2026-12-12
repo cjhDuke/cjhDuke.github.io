@@ -8,8 +8,12 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
 
 const config = profileConfig;
 const posts = await getCollection("posts", ({ data }) => data.draft !== true);
-const recentDate = (post: (typeof posts)[number]) => post.data.updated ?? post.data.published;
-const recentPost = posts.sort((firstPost, secondPost) => recentDate(secondPost).getTime() - recentDate(firstPost).getTime())[0];
+const recentDate = (post: (typeof posts)[number]) =>
+	post.data.updated ?? post.data.published;
+const recentPost = posts.sort(
+	(firstPost, secondPost) =>
+		recentDate(secondPost).getTime() - recentDate(firstPost).getTime(),
+)[0];
 ---
 <div class="card-base p-3 md:p-4 rounded-[var(--radius-large)]">
     <a aria-label="Go to About Page" href={url('/about/')}

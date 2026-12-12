@@ -144,5 +144,8 @@ if (!customElements.get("photo-album")) customElements.define("photo-album", Pho
 	};
 
 	initializePortfolioFilters();
-	document.addEventListener("swup:page:view", initializePortfolioFilters);
+	if (!document.documentElement.hasAttribute("data-portfolio-bound")) {
+		document.documentElement.setAttribute("data-portfolio-bound", "");
+		document.addEventListener("swup:page:view", initializePortfolioFilters);
+	}
 </script>

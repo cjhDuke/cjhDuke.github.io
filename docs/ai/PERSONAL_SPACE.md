@@ -24,7 +24,7 @@ draft: true
 
 - `/projects/`：`src/lib/personal/projects.ts` 维护项目卡片、方向、封面、状态及可选链接；站内功能按模块标注，不当作独立开源仓库。
 - `/now/`：`src/lib/personal/journal.ts` 中 currentFocus 维护学习、开发等方向；可自行补充阅读、目标等条目。最近动态和最新三篇公开文章在构建时读取。
-- `/gallery/`：`src/lib/personal/gallery.ts` 管理相册。优先导入本地图片并提供标题、说明与分类。站点原画和 P2 实测截图是界面素材，不是个人摄影。部分封面和相册直接导入 `docs/verification/p2/` 的图片，这些文件已是构建输入，迁移前先修改引用。
+- `/gallery/`：`src/lib/personal/gallery.ts` 管理相册。优先导入本地图片并提供标题、说明与分类。公开相册保留横幅原画和头像，按站长要求不收录网站截图。仅一个分类时隐藏筛选。作品集封面仍直接导入 `docs/verification/p2/` 的图片，迁移前先修改引用。
 - `/music/`：`src/lib/personal/music.ts` 中 tracks 维护站长公开曲目，字段为 title、artist、src 及可选 cover。路径使用站内绝对路径或授权 HTTPS 地址。默认空列表。访客从本机选入文件后手动播放；临时曲目不会上传或写入站点，刷新后需重新选择。
 - `/friends/`：在 journal.ts 的 friends 里添加已确认的 name、url、description 和可选 avatar。空表仅展示本站资料与联系邮箱，邮箱沿用 profileConfig。
 - `/site/`：编辑 `src/pages/site.astro` 的 milestones 维护建站节点。`/about/` 仍以 `src/content/spec/about.md` 为主，学习足迹取每个分类最早的非草稿笔记。两者不等同于个人履历。

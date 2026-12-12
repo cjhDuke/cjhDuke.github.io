@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮空群岛 · Duke’s Floating World · 交互草图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Microsoft YaHei",sans-serif;color:var(--ink);--ink:#164663;--top:#74c4ed;--base:#fff5dc;--paper:#fffffff0;--sky:#fff9de;background:linear-gradient(var(--top),var(--base));min-height:100svh}
+body[data-scene=dawn]{--top:#a3b9ef;--base:#ffddbd}
+body[data-scene=dusk]{--top:#433e84;--base:#ff936c;--sky:#ffcd83}
+body[data-scene=night]{--top:#0b1844;--base:#405786;--sky:#e6f7ff}
+body:is([data-scene=dusk],[data-scene=night]){--ink:#edf6ff;--paper:#142542ed}
+a,button,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{border:0;background:none}
+:is(button,a,select):focus-visible{outline:3px solid #ff7940;outline-offset:3px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:22px 4vw;font-size:14px;font-weight:bold}
+header div,footer nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header button,select,footer a{background:var(--paper);border-radius:24px;padding:8px 16px}
+option{color:#173456;background:white}
+h1{text-align:center;letter-spacing:.18em;font-size:clamp(26px,3vw,44px);margin:0}
+small{display:block;text-align:center;letter-spacing:.26em;font:bold 12px Georgia}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.sky:before{content:"";position:absolute;left:12%;top:13%;width:8vw;aspect-ratio:1;border-radius:50%;background:var(--sky);box-shadow:0 0 70px 15px var(--sky)}
+.sky svg{position:absolute;width:100%;height:100%;bottom:0;opacity:.68}
+[data-scene=night] .sky svg{opacity:.22}
+[data-scene=night] .sky{background:radial-gradient(circle,#fff 1px,transparent 1.5px) 0 0/127px 117px,radial-gradient(circle,#ffdca7 1px,transparent 1.5px) 0 0/87px 93px}
+main{max-width:1140px;margin:auto;width:94%}
+.map{position:relative;height:clamp(415px,60svh,660px)}
+.routes{width:100%;height:100%;fill:none;stroke:white;stroke-width:3;stroke-dasharray:3 10;stroke-linecap:round;opacity:.86}
+.isle{position:absolute;transform:translate(-50%,-50%);width:min(24%,30vh);padding:0;display:grid;justify-items:center}
+.isle svg{width:100%;aspect-ratio:1.2;filter:drop-shadow(0 12px 12px #18478333);animation:float 6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-7px)}}
+.isle span{margin-top:-8%;position:relative;font-size:15px;letter-spacing:.08em;white-space:nowrap;padding:6px 16px;border-radius:30px;background:var(--paper);box-shadow:0 4px 14px #16377026;font-weight:bold}
+.isle:is(:hover,[aria-pressed=true]) span,footer a:hover{color:#123755;background:#ffe299}
+.isle[aria-pressed=true] span:before{content:"✦  "}
+.isle:nth-of-type(1){left:50%;top:44%;width:min(32%,39vh)}
+.isle:nth-of-type(2){left:18%;top:22%}
+.isle:nth-of-type(3){left:25%;top:73%}
+.isle:nth-of-type(4){left:82%;top:22%}
+.isle:nth-of-type(5){left:75%;top:73%}
+footer{background:var(--paper);border-radius:20px;padding:18px 26px;box-shadow:0 8px 32px #1138591a;margin:8px auto 0;max-width:920px}
+footer strong{font-size:20px}
+footer p{font-size:14px;margin:3px 0}
+footer a{font-size:14px;background:#17577c;color:white}
+.hint{text-align:center;font-size:13px;padding:12px;margin:0}
+body.list .routes,body.list .isle svg{display:none}
+body.list .map{display:grid;height:auto;gap:10px;margin:26px auto;max-width:620px}
+body.list .isle{position:static;transform:none;width:100%;display:block}
+body.list .isle span{margin:0;display:block;padding:12px}
+@media(max-width:700px){
+header{padding:14px 3vw;font-size:13px}header button,select{padding:7px 10px}
+.map{height:clamp(390px,116vw,540px)}
+.map .isle{width:39%}
+.map .isle:nth-of-type(1){width:44%;top:45%}
+.map .isle:nth-of-type(2),.map .isle:nth-of-type(3){left:21%}
+.map .isle:nth-of-type(4),.map .isle:nth-of-type(5){left:79%}
+.map .isle:nth-of-type(3),.map .isle:nth-of-type(5){top:78%}
+.isle span{font-size:13px;padding:5px 10px}
+footer{padding:12px 16px;gap:6px}footer a{padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){.isle svg{animation:none}}
+</style>
+<body>
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+<defs><path id="cloud" d="M0 55Q8 30 43 34C69 -12 134 -6 151 33Q204 14 226 51Q280 51 296 65H0Z" fill="white"/></defs>
+<use href="#cloud" x="-90" y="260"/><use href="#cloud" x="910" y="120"/><use href="#cloud" x="550" y="466" opacity=".48"/>
+<g transform="translate(-160 520) scale(2.3)"><use href="#cloud"/><use href="#cloud" x="235" y="31"/><use href="#cloud" x="435" y="-18"/></g>
+<path fill="white" d="M0 655Q105 600 230 700Q400 600 600 705Q750 580 900 669Q1070 530 1200 612V800H0Z"/>
+</svg></div>
+<header><a href="https://cjhduke.github.io/">← 博客首页</a><div>
+<select aria-label="天空场景"><option value="auto">跟随时间</option><option value="dawn">晨曦</option><option value="day">晴昼</option><option value="dusk">暮色</option><option value="night">星夜</option></select>
+<button id="toggle">列表模式</button></div></header>
+<main>
+<small>DUKE’S FLOATING WORLD</small><h1>浮空群岛</h1>
+<div class="map"><svg class="routes" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="M180 110Q300 80 500 220Q670 80 820 110M250 365Q325 400 500 220Q665 350 750 365M180 110Q80 300 250 365M820 110Q932 260 750 365"/></svg></div>
+<footer aria-live="polite"><div><strong></strong><p></p></div><nav aria-label="岛内去向"></nav></footer>
+<p class="hint">轻点岛屿查看去向 · 选择下方入口在新标签打开博客</p>
+</main>
+<script>
+const islands=[
+ ['archive','藏书岛','从课程笔记读起，或按专题挑一篇。',{'文章归档':'archive/','探索专题':'#discover'}],
+ ['home','风车镇','看看近况，翻翻相册，听一首歌。',{'近况':'now/','相册':'gallery/','音乐':'music/','作品':'projects/'}],
+ ['play','欢乐湾','玩一局小游戏，挑战今日关卡。',{'游乐场':'play/'}],
+ ['lab','棱镜岛','动手改变光线和材质，观察画面变化。',{'图形学实验室':'lab/'}],
+ ['graph','观星台','沿着文章之间的连线，寻找下一篇。',{'知识图谱':'graph/','站点统计':'stats/'}]
+];
+const $=s=>document.querySelector(s);
+function choose(i){
+ const [,name,description,links]=islands[i];
+ document.querySelectorAll('.isle').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('strong').textContent=name;
+ $('footer p').textContent=description;
+ $('nav').innerHTML=Object.entries(links).map(([title,path])=>`<a target="_blank" rel="noopener" href="https://cjhduke.github.io/${path}">${title} ↗</a>`).join('');
+}
+islands.forEach(([id,name],i)=>{
+ const b=document.createElement('button');
+ b.className='isle';
+ b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 240 200" style="animation-delay:-${i}s"><use href="islands.svg#${id}"/></svg><span>${name}</span>`;
+ b.onclick=()=>choose(i);
+ $('.map').append(b);
+});
+choose(0);
+$('#toggle').onclick=e=>e.currentTarget.textContent=document.body.classList.toggle('list')?'地图模式':'列表模式';
+function sync(){
+ const h=new Date().getHours(), mode=$('select').value;
+ document.body.dataset.scene=mode==='auto'?(h<5||h>=19?'night':h<7?'dawn':h<17?'day':'dusk'):mode;
+}
+$('select').onchange=sync;
+sync();setInterval(sync,60000);
+</script>
+</body></html>

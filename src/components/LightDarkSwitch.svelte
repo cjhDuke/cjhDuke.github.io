@@ -2,7 +2,9 @@
 import { setAppearance } from "@utils/setting-utils";
 
 function toggleScheme() {
-	setAppearance(document.documentElement.classList.contains("dark") ? "day" : "night");
+	setAppearance(
+		document.documentElement.classList.contains("dark") ? "day" : "night",
+	);
 }
 </script>
 

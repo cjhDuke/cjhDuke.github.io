@@ -9,15 +9,15 @@ const categories = [
 ];
 ---
 
-<Space title="相册" subtitle="站点素材与界面记录">
+<Space title="相册" subtitle="浮岛原画与个人头像">
 	<photo-album class="gallery" aria-label="相册">
-		<nav class="gallery-filters" aria-label="相册分类">
+		{categories.length > 2 && <nav class="gallery-filters" aria-label="相册分类">
 			{categories.map((category, index) => (
 				<button class="gallery-filter" type="button" data-gallery-filter={category} aria-pressed={index === 0 ? "true" : "false"}>
 					{category}
 				</button>
 			))}
-		</nav>
+		</nav>}
 		<div class="gallery-grid" data-gallery-grid>
 			{galleryItems.map((item, index) => (
 				<article class="gallery-card" data-gallery-category={item.category} data-gallery-index={index}>
@@ -67,6 +67,12 @@ const categories = [
 	.gallery-filter { border: 1px solid var(--line, #8884); border-radius: 999px; padding: .45rem .9rem; background: var(--card-bg, transparent); color: inherit; cursor: pointer; }
 	.gallery-filter[aria-pressed="true"] { border-color: var(--primary, #6b75d8); background: var(--btn-content); color: var(--card-bg); }
 	.gallery-grid { columns: 3 14rem; column-gap: 1rem; }
+	@media (min-width: 621px) {
+		.gallery-grid:has(> :nth-child(2):last-child) {
+			display: grid;
+			grid-template-columns: 16fr 9fr;
+		}
+	}
 	.gallery-card { break-inside: avoid; margin: 0 0 1rem; border-radius: 1rem; overflow: hidden; background: var(--card-bg, #8881); box-shadow: 0 4px 18px #00000012; }
 	.gallery-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: zoom-in; }
 	.gallery-thumb { display: block; width: 100%; height: auto; transition: transform .25s ease; }

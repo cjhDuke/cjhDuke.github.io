@@ -1,6 +1,12 @@
 ---
 import { Icon } from "astro-icon/components";
-import { insightLinks, laboratory, playground, portfolio, sections } from "@/lib/personal/sections";
+import {
+	insightLinks,
+	laboratory,
+	playground,
+	portfolio,
+	sections,
+} from "@/lib/personal/sections";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
@@ -14,8 +20,13 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 const className = Astro.props.class;
 const sortedPosts = await getSortedPosts();
 const currentPostSlug = Astro.url.pathname.match(/\/posts\/(.*?)(?:\/|$)/)?.[1];
-const randomCandidates = sortedPosts.filter((post) => post.slug !== currentPostSlug);
-const randomPost = randomCandidates.length > 0 ? randomCandidates[Math.floor(Math.random() * randomCandidates.length)] : null;
+const randomCandidates = sortedPosts.filter(
+	(post) => post.slug !== currentPostSlug,
+);
+const randomPost =
+	randomCandidates.length > 0
+		? randomCandidates[Math.floor(Math.random() * randomCandidates.length)]
+		: null;
 let links: NavBarLink[] = navBarConfig.links.map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
 		if (typeof item === "number") {
@@ -24,9 +35,13 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		return item;
 	},
 );
-const archiveLink = links.find((link) => link.url.replace(/\/$/, "") === "/archive");
+const archiveLink = links.find(
+	(link) => link.url.replace(/\/$/, "") === "/archive",
+);
 const homeLink = links.find((link) => link.url === "/");
-const primaryLinks = links.filter((link) => link !== homeLink && link !== archiveLink && link.url !== "/about/");
+const primaryLinks = links.filter(
+	(link) => link !== homeLink && link !== archiveLink && link.url !== "/about/",
+);
 ---
 <div id="navbar" class="z-50 onload-animation">
     <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
@@ -196,39 +211,3 @@ initNavbarMenus();
         #navbar nav a[target="_blank"] { display: none; }
     }
 </style>
-
-{import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
-async function loadPagefind() {
-    try {
-        const response = await fetch(scriptUrl, { method: 'HEAD' });
-        if (!response.ok) {
-            throw new Error(`Pagefind script not found: ${response.status}`);
-        }
-
-        const pagefind = await import(scriptUrl);
-
-        await pagefind.options({
-            excerptLength: 20
-        });
-
-        window.pagefind = pagefind;
-
-        document.dispatchEvent(new CustomEvent('pagefindready'));
-        console.log('Pagefind loaded and initialized successfully, event dispatched.');
-    } catch (error) {
-        console.error('Failed to load Pagefind:', error);
-        window.pagefind = {
-            search: () => Promise.resolve({ results: [] }),
-            options: () => Promise.resolve(),
-        };
-        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-        console.log('Pagefind load error, event dispatched.');
-    }
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadPagefind);
-} else {
-    loadPagefind();
-}
-</script>}

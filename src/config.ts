@@ -31,8 +31,8 @@ export const siteConfig: SiteConfig = {
 	},
 	favicon: [
 		{
-		  src: "/favicon/favicon.png",
-		}
+			src: "/favicon/favicon.png",
+		},
 	],
 };
 
