@@ -408,12 +408,10 @@ import Space from "@components/personal/Space.astro";
 	}
 
 	/* 播放/暂停 SVG 实时切换规则 */
-	.music-page .is-playing .icon-play,
-	[data-music-dock] .is-playing .icon-play {
+	.music-page.is-playing .music-stage__btn--primary .icon-play {
 		display: none;
 	}
-	.music-page:not(.is-playing) .icon-pause,
-	[data-music-dock]:not(.is-playing) .icon-pause {
+	.music-page:not(.is-playing) .music-stage__btn--primary .icon-pause {
 		display: none;
 	}
 
@@ -563,39 +561,44 @@ import Space from "@components/personal/Space.astro";
 		background: color-mix(in srgb, var(--primary) 10%, transparent);
 	}
 
-	.music-page__list-num {
+	.music-page__list :global(.music-page__list-num) {
 		font-size: 0.85rem;
 		font-variant-numeric: tabular-nums;
-		opacity: 0.5;
+		opacity: 0.55;
 		text-align: center;
 	}
 
-	.music-page__list-thumb {
+	.music-page__list :global(.music-page__list-thumb) {
 		width: 2.75rem;
-		aspect-ratio: 1;
-		border-radius: 0.5rem;
+		height: 2.75rem;
+		border-radius: 0.55rem;
 		background: color-mix(in srgb, currentColor 12%, transparent);
 		background-size: cover;
 		background-position: center;
+		flex-shrink: 0;
 	}
 
-	.music-page__list-info {
+	.music-page__list :global(.music-page__list-info) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: 0.22rem;
 		min-width: 0;
 	}
 
-	.music-page__list-info strong {
-		font-size: 0.92rem;
+	.music-page__list :global(.music-page__list-info strong) {
+		display: block;
+		font-size: 0.94rem;
 		font-weight: 700;
+		line-height: 1.3;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
-	.music-page__list-info span {
-		font-size: 0.78rem;
+	.music-page__list :global(.music-page__list-info span) {
+		display: block;
+		font-size: 0.8rem;
+		line-height: 1.3;
 		opacity: 0.65;
 		white-space: nowrap;
 		overflow: hidden;

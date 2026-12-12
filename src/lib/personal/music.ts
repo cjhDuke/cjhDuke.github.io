@@ -22,17 +22,34 @@ export const tracks: Track[] = [
 
 type PlaylistTrack = Track & { temporary?: boolean };
 
-const state = {
-	playlist: [] as PlaylistTrack[],
+type MusicState = {
+	playlist: PlaylistTrack[];
+	objectUrls: Set<string>;
+	index: number;
+	audio: HTMLAudioElement | null;
+	dock: HTMLElement | null;
+	initialized: boolean;
+	minimized: boolean;
+	message: string;
+	playlistVersion: number;
+};
+
+const defaultState = (): MusicState => ({
+	playlist: [],
 	objectUrls: new Set<string>(),
 	index: 0,
-	audio: null as HTMLAudioElement | null,
-	dock: null as HTMLElement | null,
+	audio: null,
+	dock: null,
 	initialized: false,
-	minimized: false,
+	minimized: true,
 	message: "",
 	playlistVersion: 0,
-};
+});
+
+const globalWindow = typeof window !== "undefined" ? (window as Window & { __dukeMusicState?: MusicState }) : null;
+const state: MusicState = globalWindow
+	? (globalWindow.__dukeMusicState ??= defaultState())
+	: defaultState();
 
 function validSource(source: string) {
 	return /^\/[^/\\]/.test(source) || /^https:\/\//i.test(source) || /^blob:/i.test(source);
@@ -405,11 +422,15 @@ function clearPlaylist() {
 }
 
 export function initMusic() {
-	if (state.initialized) {
+	if (typeof window === "undefined") return;
+	const win = window as Window & { __dukeMusicInit?: boolean };
+	if (state.initialized || win.__dukeMusicInit) {
 		render();
 		return;
 	}
+	win.__dukeMusicInit = true;
 	state.initialized = true;
+	state.minimized = true;
 	state.playlist = [...tracks];
 	state.playlistVersion++;
 

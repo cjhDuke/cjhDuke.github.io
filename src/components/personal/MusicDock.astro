@@ -293,20 +293,16 @@
 	}
 
 	/* 播放/暂停 SVG 实时切换规则 */
-	[data-music-dock] .icon-pause,
-	.music-page .is-playing .icon-play {
+	[data-music-dock]:not(.is-playing) .icon-pause {
 		display: none;
 	}
-	[data-music-dock].is-playing .icon-play,
-	.music-page .is-playing .icon-pause {
+	[data-music-dock].is-playing .icon-play {
 		display: none;
 	}
-	[data-music-dock].is-playing .icon-pause,
-	.music-page.is-playing .icon-pause {
+	[data-music-dock].is-playing .icon-pause {
 		display: block;
 	}
-	[data-music-dock]:not(.is-playing) .icon-play,
-	.music-page:not(.is-playing) .icon-play {
+	[data-music-dock]:not(.is-playing) .icon-play {
 		display: block;
 	}
 
