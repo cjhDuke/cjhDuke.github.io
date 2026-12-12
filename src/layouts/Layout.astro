@@ -611,6 +611,11 @@ if (progressBar && !progressBar.dataset.ready) {
 
 
 <script>
+import { initGlassSelects } from "../lib/ui/glass-select";
+initGlassSelects();
+</script>
+
+<script>
 const rootEl = document.documentElement;
 if (!rootEl.dataset.uiEffectsReady) {
     rootEl.dataset.uiEffectsReady = "true";

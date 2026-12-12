@@ -262,7 +262,10 @@ export function mount(root: HTMLElement, articles: Article[]): () => void {
 	};
 	const onReset = () => {
 		search.value = "";
-		select.value = "全部分类";
+		if (select.value !== "全部分类") {
+			select.value = "全部分类";
+			select.dispatchEvent(new Event("change", { bubbles: true }));
+		}
 		query = "";
 		category = "全部分类";
 		selected = articles[0]?.slug ?? "";

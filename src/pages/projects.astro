@@ -25,50 +25,78 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 		</div>
 
 		<div class="project-grid" aria-live="polite">
-			{personalProjects.map((project, index) => (
-				<article class="project-card spotlight-card" data-direction={project.direction}>
-					<button
-						class="project-cover"
-						type="button"
-						aria-label={`查看${project.title}图片：${project.description}`}
-						data-image-preview
-						data-image-src={project.cover.src}
-						data-image-title={project.title}
-						data-image-description={project.description}
-					>
-						<Image
-							src={project.cover}
-							alt={`${project.title}的站内画面`}
-							loading="lazy"
-							width={1200}
-							class="cover-image"
-						/>
-						<span class="cover-index">0{index + 1} <span> / 03</span></span>
-						<span class="cover-arrow" aria-hidden="true">↗</span>
-					</button>
-					<div class="project-body">
-						<div class="project-meta">
-							<span>{project.direction}</span>
-							<span class="status"><i aria-hidden="true"></i>{project.status}</span>
-						</div>
-						<h3>{project.title}</h3>
-						<p class="project-description">{project.description}</p>
-						{project.date && <p class="project-date">更新于 <time datetime={project.date}>{project.date}</time></p>}
-						<ul class="stack-list" aria-label="技术栈">
-							{project.stack.map((technology) => <li>{technology}</li>)}
-						</ul>
-						{(project.github || project.demo || project.video || project.notes?.length || project.logs?.length) && (
-							<div class="project-links">
-								{project.demo && <a href={project.demo}>体验项目<span aria-hidden="true"> ↗</span></a>}
-								{project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub<span aria-hidden="true"> ↗</span></a>}
-								{project.video && <a href={project.video} target="_blank" rel="noreferrer">演示视频<span aria-hidden="true"> ↗</span></a>}
-								{project.notes?.map((note) => <a href={note.href}>{note.label}<span aria-hidden="true"> ↗</span></a>)}
-								{project.logs?.map((log) => <a href={log.href}>{log.label}<span aria-hidden="true"> ↗</span></a>)}
-							</div>
+			{personalProjects.map((project, index) => {
+				const formattedIndex = String(index + 1).padStart(2, "0");
+				return (
+					<article class="project-card spotlight-card" data-direction={project.direction}>
+						{project.cover ? (
+							<button
+								class="project-cover"
+								type="button"
+								aria-label={`查看${project.title}图片：${project.description}`}
+								data-image-preview
+								data-image-src={project.cover.src}
+								data-image-title={project.title}
+								data-image-description={project.description}
+							>
+								<Image
+									src={project.cover}
+									alt={`${project.title}的站内画面`}
+									loading="lazy"
+									width={1200}
+									class="cover-image"
+								/>
+								<span class="cover-index">{formattedIndex} <span> / {projectCount}</span></span>
+								<span class="cover-arrow" aria-hidden="true">↗</span>
+							</button>
+						) : (
+							<a
+								class="project-cover project-cover--art"
+								href={project.github}
+								target="_blank"
+								rel="noreferrer"
+								style={`--art-hue: ${project.accentHue ?? 215}`}
+								aria-label={`访问 ${project.title} GitHub 仓库`}
+							>
+								<div class="art-grid"></div>
+								<div class="art-glow"></div>
+								<span class="cover-index">{formattedIndex} <span> / {projectCount}</span></span>
+								{project.stars !== undefined && project.stars > 0 ? (
+									<span class="cover-badge cover-badge--star">★ {project.stars}</span>
+								) : project.language ? (
+									<span class="cover-badge cover-badge--lang">{project.language}</span>
+								) : null}
+								<div class="art-content">
+									<span class="art-direction">{project.direction}</span>
+									<span class="art-reponame">{project.repoName ?? project.title}</span>
+								</div>
+								<span class="cover-arrow" aria-hidden="true">↗</span>
+							</a>
 						)}
-					</div>
-				</article>
-			))}
+						<div class="project-body">
+							<div class="project-meta">
+								<span>{project.direction}</span>
+								<span class="status"><i aria-hidden="true"></i>{project.status}</span>
+							</div>
+							<h3>{project.title}</h3>
+							<p class="project-description">{project.description}</p>
+							{project.date && <p class="project-date">更新于 <time datetime={project.date}>{project.date}</time></p>}
+							<ul class="stack-list" aria-label="技术栈">
+								{project.stack.map((technology) => <li>{technology}</li>)}
+							</ul>
+							{(project.github || project.demo || project.video || project.notes?.length || project.logs?.length) && (
+								<div class="project-links">
+									{project.demo && <a href={project.demo}>体验项目<span aria-hidden="true"> ↗</span></a>}
+									{project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub<span aria-hidden="true"> ↗</span></a>}
+									{project.video && <a href={project.video} target="_blank" rel="noreferrer">演示视频<span aria-hidden="true"> ↗</span></a>}
+									{project.notes?.map((note) => <a href={note.href}>{note.label}<span aria-hidden="true"> ↗</span></a>)}
+									{project.logs?.map((log) => <a href={log.href}>{log.label}<span aria-hidden="true"> ↗</span></a>)}
+								</div>
+							)}
+						</div>
+					</article>
+				);
+			})}
 		</div>
 		<p class="empty-state" hidden>这个方向还没有收录项目。</p>
 		<dialog class="image-dialog" aria-label="项目图片预览">
@@ -115,13 +143,87 @@ const projectCount = String(personalProjects.length).padStart(2, "0");
 	.project-card { overflow: hidden; border: 1px solid var(--portfolio-line); border-radius: calc(var(--radius-large) * .72); background: color-mix(in srgb, var(--card-bg) 96%, transparent); transition: transform .25s ease, box-shadow .25s ease; }
 	.project-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #142b3515; }
 	.project-card[hidden] { display: none; }
-	.project-cover { position: relative; display: block; width: 100%; overflow: hidden; aspect-ratio: 1.8; padding: 0; border: 0; background: color-mix(in srgb, var(--primary) 13%, var(--card-bg)); cursor: zoom-in; }
+	.project-cover { position: relative; display: block; width: 100%; overflow: hidden; aspect-ratio: 1.8; padding: 0; border: 0; background: color-mix(in srgb, var(--primary) 13%, var(--card-bg)); cursor: zoom-in; text-decoration: none; }
 	.cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
-	.project-card:hover .cover-image { transform: scale(1.035); }
-	.cover-index, .cover-arrow { position: absolute; display: grid; place-items: center; color: white; background: #142b35b8; backdrop-filter: blur(10px); }
-	.cover-index { top: .8rem; left: .8rem; display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; border-radius: 99px; padding: .38rem .72rem; font: 600 .68rem var(--font-mono), monospace; }
+	.project-card:hover .cover-image, .project-card:hover .project-cover--art .art-glow { transform: scale(1.035); }
+	.cover-index, .cover-arrow, .cover-badge { position: absolute; display: grid; place-items: center; color: white; background: #142b35b8; backdrop-filter: blur(10px); }
+	.cover-index { top: .8rem; left: .8rem; display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; border-radius: 99px; padding: .38rem .72rem; font: 600 .68rem var(--font-mono), monospace; z-index: 2; }
 	.cover-index span { display: inline; color: #ffffff9c; }
-	.cover-arrow { right: .8rem; bottom: .8rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-size: 1.1rem; }
+	.cover-arrow { right: .8rem; bottom: .8rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-size: 1.1rem; z-index: 2; }
+	
+	/* Glass Art Cover for Code Repositories */
+	.project-cover--art {
+		background: radial-gradient(circle at 80% 20%, color-mix(in srgb, oklch(0.65 0.18 var(--art-hue, 215)) 35%, transparent) 0%, transparent 60%),
+		            linear-gradient(135deg, color-mix(in srgb, oklch(0.45 0.12 var(--art-hue, 215)) 25%, #0f172a) 0%, #0b0f19 100%);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 1.2rem;
+		overflow: hidden;
+	}
+	.art-grid {
+		position: absolute;
+		inset: 0;
+		background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+		                  linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+		background-size: 24px 24px;
+		mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+	}
+	.art-glow {
+		position: absolute;
+		top: -20%;
+		right: -20%;
+		width: 70%;
+		height: 70%;
+		background: radial-gradient(circle, color-mix(in srgb, oklch(0.7 0.2 var(--art-hue, 215)) 40%, transparent) 0%, transparent 70%);
+		border-radius: 50%;
+		filter: blur(24px);
+		transition: transform .55s cubic-bezier(.2,.7,.2,1);
+	}
+	.cover-badge {
+		top: .8rem;
+		right: 3.5rem;
+		display: inline-flex;
+		align-items: center;
+		border-radius: 99px;
+		padding: .38rem .72rem;
+		font: 600 .68rem var(--font-mono), monospace;
+		z-index: 2;
+	}
+	.cover-badge--star {
+		background: rgba(234, 179, 8, 0.25);
+		border: 1px solid rgba(234, 179, 8, 0.4);
+		color: #fde047;
+	}
+	.cover-badge--lang {
+		background: rgba(255, 255, 255, 0.1);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		color: #f8fafc;
+	}
+	.art-content {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: .25rem;
+	}
+	.art-direction {
+		font-size: .68rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: .08em;
+		color: color-mix(in srgb, oklch(0.85 0.1 var(--art-hue, 215)) 90%, white);
+	}
+	.art-reponame {
+		font-family: var(--font-mono), monospace;
+		font-size: 1rem;
+		font-weight: 700;
+		color: #ffffff;
+		letter-spacing: -.02em;
+		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+	}
+
 	.project-body { padding: 1.1rem 1.2rem 1.25rem; }
 	.project-meta { display: flex; align-items: center; justify-content: space-between; color: var(--primary); font-size: .67rem; font-weight: 650; }
 	.status { display: flex; align-items: center; gap: .38rem; color: var(--portfolio-muted); font-weight: 450; }

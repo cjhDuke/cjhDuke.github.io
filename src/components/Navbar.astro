@@ -67,11 +67,8 @@ const primaryLinks = links.filter(
                 <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="explore-menu-panel" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95" id="explore-menu-switch">
                     探索 <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
                 </button>
-                <div id="explore-menu-panel" class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-52 p-2 transition-all" role="menu" aria-labelledby="explore-menu-switch">
-                    {exploreLinks.map(link => <a data-nav-current role="menuitem" href={url(link.url)} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">
-                        <div class="font-bold leading-snug">{link.name}</div>
-                        {link.desc && <div class="text-xs text-black/45 dark:text-white/45 mt-0.5">{link.desc}</div>}
-                    </a>)}
+                <div id="explore-menu-panel" class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-36 p-2 transition-all" role="menu" aria-labelledby="explore-menu-switch">
+                    {exploreLinks.map(link => <a data-nav-current role="menuitem" href={url(link.url)} class="block rounded-lg px-3 py-2 font-bold hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
                 </div>
             </div>
             {sections.map((section) => (

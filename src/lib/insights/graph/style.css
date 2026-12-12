@@ -13,8 +13,12 @@
 .knowledge-map * { box-sizing: border-box; }
 .knowledge-map .km-toolbar { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; }
 .knowledge-map .km-search, .knowledge-map .km-category {
-	min-width: 0; height: 40px; border: 1px solid var(--km-line); border-radius: 12px;
-	background: var(--km-card); color: var(--km-ink); font: inherit; padding: 0 12px;
+	min-width: 0; height: 40px; border: 1px solid var(--glass-border, var(--km-line)); border-radius: 12px;
+	background: color-mix(in srgb, var(--card-bg) 84%, transparent); backdrop-filter: blur(14px) saturate(140%);
+	color: var(--km-ink); font: inherit; padding: 0 12px;
+}
+.knowledge-map .km-search:focus, .knowledge-map .km-category:focus-within {
+	border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 .knowledge-map .km-search { flex: 1; }
 .knowledge-map .km-search::placeholder { color: var(--km-muted); }
