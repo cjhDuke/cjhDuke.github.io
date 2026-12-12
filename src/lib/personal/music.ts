@@ -458,5 +458,16 @@ export function initMusic() {
 		}
 	});
 
+	const syncOnRoute = () => {
+		render();
+	};
+	document.addEventListener("swup:page:view", syncOnRoute);
+	document.addEventListener("astro:page-load", syncOnRoute);
+	document.addEventListener("DOMContentLoaded", syncOnRoute, { once: true });
+
 	render();
+}
+
+if (typeof document !== "undefined") {
+	initMusic();
 }

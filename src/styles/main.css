@@ -28,10 +28,15 @@ select:focus-visible {
 /* Glass Select Component Styles */
 .glass-select {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     min-width: 130px;
     font: inherit;
     user-select: none;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    box-shadow: none !important;
 }
 .glass-select__native {
     position: absolute !important;
@@ -88,44 +93,40 @@ select:focus-visible {
     transform: rotate(180deg);
 }
 .glass-select__menu {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 6px);
-    width: 100%;
-    min-width: max-content;
-    background: color-mix(in srgb, var(--card-bg) 92%, transparent);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    position: fixed;
+    background: color-mix(in srgb, var(--card-bg) 95%, transparent);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
     border: 1px solid var(--glass-border-hover);
     border-radius: 0.9rem;
-    box-shadow: 0 14px 36px rgb(15 23 42 / 14%);
-    padding: 0.32rem;
-    z-index: 999;
+    box-shadow: 0 16px 40px rgb(15 23 42 / 18%);
+    padding: 0.34rem;
+    z-index: 9999;
     list-style: none;
     margin: 0;
     max-height: 260px;
     overflow-y: auto;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    color: oklch(0.28 0.04 var(--hue, 215));
+    font-size: 0.9rem;
 }
 html.dark .glass-select__menu {
-    box-shadow: 0 16px 44px rgb(0 0 0 / 52%);
-    background: color-mix(in srgb, var(--card-bg) 90%, transparent);
-}
-.glass-select.is-up .glass-select__menu {
-    top: auto;
-    bottom: calc(100% + 6px);
+    box-shadow: 0 18px 48px rgb(0 0 0 / 56%);
+    background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+    color: oklch(0.94 0.02 var(--hue, 215));
 }
 .glass-select__option {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.6rem;
+    padding: 0.5rem 0.78rem;
+    border-radius: 0.62rem;
     cursor: pointer;
     transition: background 0.12s ease, color 0.12s ease;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
 }
-.glass-select__option:hover {
+.glass-select__option:hover,
+.glass-select__option.is-highlighted {
     background: color-mix(in srgb, var(--primary) 14%, transparent);
     color: var(--primary);
 }
