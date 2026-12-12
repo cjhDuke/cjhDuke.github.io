@@ -1,5 +1,5 @@
-arcade-host{display:block;min-width:0;color:#183850;--muted:#526d82;--pad:clamp(.85rem,3vw,1.8rem)}
-.dark arcade-host{color:#edf8ff;--muted:#bed0de}
+arcade-host{display:block;min-width:0;color:oklch(0.32 0.055 var(--hue, 215));--muted:oklch(0.50 0.04 var(--hue, 215));--pad:clamp(.85rem,3vw,1.8rem)}
+.dark arcade-host{color:oklch(0.95 0.02 var(--hue, 215));--muted:oklch(0.80 0.03 var(--hue, 215))}
 arcade-host .play-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 .8rem;padding:.75rem 1rem;border-radius:1rem;background:var(--card-bg);gap:.6rem;flex-wrap:wrap}
 arcade-host .play-head a{font-weight:650;color:var(--btn-content)}
 arcade-host h1{font-size:1.85rem;font-weight:800}

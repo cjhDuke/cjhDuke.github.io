@@ -62,12 +62,12 @@ const pages = destinations.map((item) => ({
     import "@/lib/island/host";
 </script>
 <style>
-    island-companion {--fox-ink:#153855;--fox-muted:#546c81;--fox-accent:#13648e;--fox-soft:#e6f4fc;color:var(--fox-ink)}
-    :global(html.dark) island-companion{--fox-ink:#edf7ff;--fox-muted:#bad1e4;--fox-accent:#9cddff;--fox-soft:#25445d}
+    island-companion {--fox-ink:oklch(0.32 0.055 var(--hue, 215));--fox-muted:oklch(0.50 0.04 var(--hue, 215));--fox-accent:oklch(0.49 0.11 var(--hue, 215));--fox-soft:color-mix(in srgb, var(--primary) 12%, var(--card-bg));color:var(--fox-ink)}
+    :global(html.dark) island-companion{--fox-ink:oklch(0.95 0.02 var(--hue, 215));--fox-muted:oklch(0.80 0.03 var(--hue, 215));--fox-accent:oklch(0.80 0.11 var(--hue, 215));--fox-soft:color-mix(in srgb, var(--primary) 18%, var(--card-bg))}
     [hidden]{display:none!important}
-    .fox-dock{position:fixed;left:max(.85rem,env(safe-area-inset-left));bottom:max(.8rem,env(safe-area-inset-bottom));z-index:36}
-    .fox-trigger{display:block;width:6rem;min-height:44px;cursor:pointer;filter:drop-shadow(0 4px 5px #173a5828);border-radius:50%;touch-action:manipulation}
-    #fox-panel,.island-book,.island-toast{color:var(--fox-ink);background:var(--card-bg);border:1px solid var(--line-divider);border-radius:1.2rem;box-shadow:0 10px 40px #122c5030}
+    .fox-dock{position:fixed;left:max(.85rem,env(safe-area-inset-left));bottom:max(.8rem,env(safe-area-inset-bottom));z-index:36;transition: bottom 220ms ease, transform 220ms ease;}
+    .fox-trigger{display:block;width:6rem;min-height:44px;cursor:pointer;filter:drop-shadow(0 4px 5px color-mix(in srgb, var(--primary, oklch(0.5 0.1 var(--hue, 215))) 18%, rgb(0 0 0 / 22%)));border-radius:50%;touch-action:manipulation}
+    #fox-panel,.island-book,.island-toast{color:var(--fox-ink);background:var(--card-bg);border:1px solid var(--line-divider);border-radius:1.2rem;box-shadow:0 10px 40px color-mix(in srgb, var(--primary, oklch(0.4 0.1 var(--hue, 215))) 20%, rgb(0 0 0 / 25%))}
     #fox-panel{position:absolute;bottom:100%;width:min(17rem,calc(100vw - 2rem));padding:.8rem 1rem;font-size:.92rem;max-height:calc(100dvh - 8rem);overflow:auto}
     .fox-title{display:flex;align-items:center;justify-content:space-between}
     .fox-title button{font-size:1.4rem;width:2rem;height:2rem;line-height:1;border-radius:50%;background:var(--fox-soft)}
@@ -90,5 +90,5 @@ const pages = destinations.map((item) => ({
     [data-storage]{margin-bottom:.8rem}
     .island-toast{position:fixed;top:5.4rem;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;z-index:75;padding:.7rem 1.25rem;pointer-events:none;font-size:.9rem}
     @media(max-width:1100px){.fox-trigger{width:4.3rem}.fox-dock{left:.6rem;bottom:.55rem}}
-    @media(max-width:760px){:global(body:has([data-music-dock]:not([hidden]))) .fox-dock{bottom:10rem}}
+    @media(max-width:760px){:global(body:has([data-music-dock]:not([hidden]):not(.is-minimized))) .fox-dock{bottom:6.2rem}}
 </style>

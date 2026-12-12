@@ -1,10 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import {
+	exploreLinks,
 	insightLinks,
-	laboratory,
-	playground,
-	portfolio,
 	sections,
 } from "@/lib/personal/sections";
 import { type NavBarLink } from "../../types/config";
@@ -35,9 +33,12 @@ const primaryLinks = links.filter(
     {randomPostUrl && <a data-random-post href={randomPostUrl} class="group flex items-center justify-between rounded-lg py-2 pl-3 pr-1 hover:bg-[var(--btn-plain-bg-hover)]">
         <span class="font-bold">随机文章</span><Icon name="material-symbols:shuffle-rounded" class="text-[1.1rem] text-[var(--primary)]" />
     </a>}
-    <a data-nav-current href={url(laboratory.url)} class="block px-3 py-2 font-bold">{laboratory.name}</a>
-    <a data-nav-current href={url(playground.url)} class="block px-3 py-2 font-bold">{playground.name}</a>
-    <a data-nav-current href={url(portfolio.url)} class="block px-3 py-2 font-bold">{portfolio.name}</a>
+    <section class="border-t border-[var(--line-divider)] py-2">
+        <h2 class="px-3 py-1 text-sm text-[var(--btn-content)]">探索</h2>
+        <div class="grid grid-cols-2">
+            {exploreLinks.map((link) => <a data-nav-current href={url(link.url)} class="rounded-lg px-3 py-2 font-bold hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
+        </div>
+    </section>
     {sections.map((section) => <section class="border-t border-[var(--line-divider)] py-2">
         <h2 class="px-3 py-1 text-sm text-[var(--btn-content)]">{section.name}</h2>
         <div class="grid grid-cols-2">

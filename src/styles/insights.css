@@ -1,5 +1,5 @@
-.insights{--ins-ink:#183954;--ins-muted:#526d82;--ins-accent:#106890;--ins-tint:#e7f4fc;--ins-pad:clamp(.9rem,2.5vw,1.65rem);color:var(--ins-ink);display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
-.dark .insights{--ins-ink:#e8f5ff;--ins-muted:#b6cddd;--ins-accent:#91dbff;--ins-tint:#20425f}
+.insights{--ins-ink:oklch(0.32 0.055 var(--hue, 215));--ins-muted:oklch(0.50 0.04 var(--hue, 215));--ins-accent:oklch(0.49 0.11 var(--hue, 215));--ins-tint:color-mix(in srgb, var(--primary) 12%, var(--card-bg));--ins-pad:clamp(.9rem,2.5vw,1.65rem);color:var(--ins-ink);display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.dark .insights{--ins-ink:oklch(0.95 0.02 var(--hue, 215));--ins-muted:oklch(0.80 0.03 var(--hue, 215));--ins-accent:oklch(0.80 0.11 var(--hue, 215));--ins-tint:color-mix(in srgb, var(--primary) 18%, var(--card-bg))}
 .insights>header,.article-index,.footprints,.ins-counts{padding:var(--ins-pad)}
 .insights>header,.insights>header nav,.ins-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .insights>header{justify-content:space-between;gap:1rem}

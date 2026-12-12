@@ -49,6 +49,11 @@
 		backdrop-filter: blur(18px);
 		font: inherit;
 	}
+	:global(html.dark) [data-music-dock] {
+		--dock-bg: color-mix(in srgb, var(--card-bg, #1c2430) 92%, transparent);
+		border-color: color-mix(in srgb, var(--primary) 34%, transparent);
+		box-shadow: 0 1rem 3rem rgb(0 0 0 / 45%);
+	}
 	[data-music-dock][hidden] { display: none; }
 	.music-dock__main, .music-dock__mini { display: flex; align-items: center; gap: .8rem; padding: .85rem; }
 	.music-dock__disc { display: grid; flex: 0 0 3.4rem; aspect-ratio: 1; place-items: center; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, #f8f5e9 0 11%, #362f45 12% 20%, #b9a6ce 21% 28%, #43394f 29% 42%, #d3c5dc 43% 48%, #655671 49%); background-size: cover; background-position: center; color: #554a61; font-size: 1.35rem; }
@@ -68,6 +73,10 @@
 	.is-minimized .music-dock__main { display: none; }
 	.is-minimized .music-dock__mini { display: flex; }
 	.music-dock__mini > span { flex: 1; }
+	@media (max-width: 760px) {
+		[data-music-dock].is-minimized { width: auto; max-width: calc(100vw - 6.2rem); border-radius: 999px; }
+		.is-minimized .music-dock__mini { padding: .48rem .65rem .48rem .85rem; gap: .45rem; }
+	}
 	@media (max-width: 640px) {
 		[data-music-dock] { right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); width: calc(100vw - 1.2rem); }
 		.music-dock__main { flex-wrap: wrap; gap: .55rem; padding: .7rem; }

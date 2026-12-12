@@ -1,10 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import {
+	exploreLinks,
 	insightLinks,
-	laboratory,
-	playground,
-	portfolio,
 	sections,
 } from "@/lib/personal/sections";
 import { navBarConfig, siteConfig } from "../config";
@@ -55,8 +53,8 @@ const primaryLinks = links.filter(
             </div>
         </a>
         <nav aria-label="主导航" class="hidden md:flex items-center">
-            {homeLink && <a data-nav-current href={url(homeLink.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{homeLink.name}</a>}
-            {archiveLink && <div class="relative group text-neutral-800 dark:text-neutral-100">
+            {homeLink && <a data-nav-current href={url(homeLink.url)} class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95">{homeLink.name}</a>}
+            {archiveLink && <div class="relative group nav-hover-menu text-neutral-800 dark:text-neutral-100" data-menu-panel="article-menu-panel">
                 <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="article-menu-panel" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95" id="article-menu-switch">
                     文章 <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
                 </button>
@@ -66,12 +64,20 @@ const primaryLinks = links.filter(
                     {randomPost && <a role="menuitem" data-random-post href={getPostUrlBySlug(randomPost.slug)} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">随机文章</a>}
                 </div>
             </div>}
-            <a data-nav-current href={url(laboratory.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{laboratory.name}</a>
-            <a data-nav-current href={url(playground.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{playground.name}</a>
-            <a data-nav-current href={url(portfolio.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{portfolio.name}</a>
+            <div class="relative group nav-hover-menu text-neutral-800 dark:text-neutral-100" data-menu-panel="explore-menu-panel">
+                <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="explore-menu-panel" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95" id="explore-menu-switch">
+                    探索 <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
+                </button>
+                <div id="explore-menu-panel" class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-52 p-2 transition-all" role="menu" aria-labelledby="explore-menu-switch">
+                    {exploreLinks.map(link => <a data-nav-current role="menuitem" href={url(link.url)} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">
+                        <div class="font-bold leading-snug">{link.name}</div>
+                        {link.desc && <div class="text-xs text-black/45 dark:text-white/45 mt-0.5">{link.desc}</div>}
+                    </a>)}
+                </div>
+            </div>
             {sections.map((section) => (
-                <div class="relative">
-                    <button type="button" id={`${section.id}-menu-switch`} aria-expanded="false" aria-controls={`${section.id}-menu-panel`} class="btn-plain rounded-lg h-11 font-bold px-5">
+                <div class="relative nav-hover-menu" data-menu-panel={`${section.id}-menu-panel`}>
+                    <button type="button" id={`${section.id}-menu-switch`} aria-expanded="false" aria-controls={`${section.id}-menu-panel`} class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95">
                         {section.name} <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
                     </button>
                     <div id={`${section.id}-menu-panel`} class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-36 p-2 text-neutral-800 dark:text-neutral-100">
@@ -112,6 +118,7 @@ const primaryLinks = links.filter(
 import { sections } from "@/lib/personal/sections";
 
 const panelPairs = [
+    ["explore-menu-panel", "explore-menu-switch"],
     ...sections.map(({ id }) => [`${id}-menu-panel`, `${id}-menu-switch`] as const),
     ["article-menu-panel", "article-menu-switch"],
     ["nav-menu-panel", "nav-menu-switch"],
@@ -152,7 +159,7 @@ function updateRandomPosts() {
         const path = new URL(anchor.href, location.href).pathname.replace(/\/$/, "");
         const current = location.pathname.replace(/\/$/, "");
         if (path === current) anchor.setAttribute("aria-current", "page");
-        else if (/\/(lab|play)$/.test(path) && current.startsWith(path + "/")) anchor.setAttribute("aria-current", "location");
+        else if (/\/(world|lab|play|projects)$/.test(path) && current.startsWith(path + "/")) anchor.setAttribute("aria-current", "location");
         else anchor.removeAttribute("aria-current");
     }
 }
@@ -163,6 +170,8 @@ function initNavbarMenus() {
     navbar.dataset.menusReady = "true";
     syncPanels();
     updateRandomPosts();
+    let hoverOpenedId: string | undefined;
+    let hoverOpenedAt = 0;
     document.addEventListener("click", (event) => {
         const target = event.target;
         if (!(target instanceof Node)) return;
@@ -171,6 +180,11 @@ function initNavbarMenus() {
             const panel = document.getElementById(pair[0]);
             if (!panel) return;
             const opening = panel.classList.contains("float-panel-closed");
+            if (!opening && hoverOpenedId === panel.id && Date.now() - hoverOpenedAt < 400) {
+                hoverOpenedId = undefined;
+                return;
+            }
+            hoverOpenedId = undefined;
             syncPanels(opening ? panel.id : undefined);
             if (opening) (panel.querySelector<HTMLElement>("a, select, button, input") ?? panel).focus();
             return;
@@ -189,6 +203,30 @@ function initNavbarMenus() {
         syncPanels();
         button?.focus();
     });
+    const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let hoverCloseTimer: number | undefined;
+    for (const group of navbar.querySelectorAll<HTMLElement>(".nav-hover-menu")) {
+        const panelId = group.dataset.menuPanel;
+        if (!panelId) continue;
+        group.addEventListener("mouseenter", () => {
+            if (!fineHover.matches) return;
+            window.clearTimeout(hoverCloseTimer);
+            const panel = document.getElementById(panelId);
+            if (panel?.classList.contains("float-panel-closed")) {
+                hoverOpenedId = panelId;
+                hoverOpenedAt = Date.now();
+            }
+            syncPanels(panelId);
+        });
+        group.addEventListener("mouseleave", () => {
+            if (!fineHover.matches) return;
+            window.clearTimeout(hoverCloseTimer);
+            hoverCloseTimer = window.setTimeout(() => {
+                const panel = document.getElementById(panelId);
+                if (panel && !panel.classList.contains("float-panel-closed")) syncPanels();
+            }, 160);
+        });
+    }
     document.addEventListener("island:close-menus", () => syncPanels());
     document.addEventListener("swup:page:view", () => {
         syncPanels();
@@ -204,10 +242,9 @@ initNavbarMenus();
     #navbar nav a[aria-current], #navbar nav div:has(a[aria-current]) > button { color: var(--btn-content); }
     #navbar nav a[aria-current] { background-color: var(--btn-regular-bg); }
     @media(max-width: 1199px) {
-        #navbar nav :is(button,a).btn-plain { padding-inline: .55rem; }
+        #navbar nav :is(button,a).btn-plain { padding-inline: .65rem; }
     }
     @media(min-width: 768px) and (max-width: 990px) {
-        #navbar nav :is(button,a).btn-plain { padding-inline: .32rem; }
-        #navbar nav a[target="_blank"] { display: none; }
+        #navbar nav :is(button,a).btn-plain { padding-inline: .5rem; }
     }
 </style>
