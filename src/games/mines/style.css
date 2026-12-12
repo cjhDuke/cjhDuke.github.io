@@ -1,0 +1,56 @@
+.game-mines {
+	--mines-ink: #28445a;
+	--mines-soft: #e8f5fb;
+	--mines-line: #c9e6f2;
+	width: min(100%, 420px);
+	box-sizing: border-box;
+	margin-inline: auto;
+	padding: 18px;
+	border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+	border-radius: 24px;
+	background: var(--card-bg, #f4fbff);
+	color: var(--mines-ink);
+	font-family: inherit;
+	box-shadow: 0 12px 36px rgb(71 139 169 / 12%);
+}
+
+.game-mines * { box-sizing: border-box; }
+.game-mines button { font: inherit; }
+.game-mines__header, .game-mines__stats, .game-mines__actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-mines__header { margin-bottom: 14px; }
+.game-mines__header h2 { margin: 1px 0 0; font-size: 1.35rem; line-height: 1.2; }
+.game-mines__eyebrow { margin: 0; color: var(--primary); font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
+.game-mines__restart, .game-mines__flag { border: 1px solid var(--mines-line); border-radius: 999px; background: var(--card-bg, white); color: inherit; cursor: pointer; }
+.game-mines__restart { padding: 8px 12px; font-size: .78rem; }
+.game-mines__stats { gap: 7px; margin-bottom: 10px; }
+.game-mines__stats div { display: grid; flex: 1; gap: 2px; padding: 8px 10px; border-radius: 13px; background: var(--mines-soft); text-align: center; }
+.game-mines__stats span { font-size: .69rem; opacity: .75; }
+.game-mines__stats strong { font-size: 1rem; }
+.game-mines__route { display: flex; align-items: center; gap: 8px; margin: 8px 2px; color: var(--primary); font-size: .7rem; font-weight: 700; }
+.game-mines__route i { height: 1px; flex: 1; background: var(--mines-line); }
+.game-mines__board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.2vw, 7px); width: 100%; }
+.game-mines__cell { display: grid; aspect-ratio: 1; min-width: 0; place-items: center; padding: 0; border: 1px solid #c5e4f0; border-radius: clamp(7px, 2.2vw, 13px); background: linear-gradient(145deg, #dff3fb, #cdeaf6); color: var(--primary, #398bb2); font-size: clamp(.9rem, 4.8vw, 1.35rem); font-weight: 800; cursor: pointer; touch-action: manipulation; user-select: none; transition: transform .12s ease, background .12s ease; }
+.game-mines__cell:not(:disabled):hover { transform: translateY(-2px); }
+.game-mines__cell:focus-visible, .game-mines button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.game-mines__cell.is-open { border-color: #e3f0f5; background: #f4fafc; cursor: default; }
+.game-mines__cell.is-flagged { background: #fff0d8; color: #cf8250; }
+.game-mines__cell[data-number="1"] { color: #278ab5; }
+.game-mines__cell[data-number="2"] { color: #4b9b71; }
+.game-mines__cell[data-number="3"], .game-mines__cell[data-number="4"] { color: #d17952; }
+.game-mines__actions { justify-content: flex-start; min-height: 38px; margin-top: 9px; }
+.game-mines__flag { flex: 0 0 auto; padding: 7px 11px; font-size: .76rem; }
+.game-mines__flag.is-active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--card-bg)); }
+.game-mines__message { margin: 0; font-size: .76rem; line-height: 1.4; }
+.game-mines__help { margin: 8px 0 0; color: color-mix(in srgb, var(--mines-ink) 75%, transparent); font-size: .73rem; line-height: 1.6; }
+
+html.dark .game-mines { --mines-ink: #d9eaf1; --mines-soft: #253d4c; --mines-line: #3a596b; border-color: #385b70; box-shadow: 0 12px 36px rgb(0 0 0 / 20%); }
+html.dark .game-mines__cell { border-color: #41687d; background: linear-gradient(145deg, #31566b, #28485b); color: #a9e1f4; }
+html.dark .game-mines__cell.is-open { border-color: #314a58; background: #1e303b; }
+html.dark .game-mines__cell.is-flagged { background: #514332; color: #ffd18d; }
+html.dark .game-mines__flag.is-active { background: color-mix(in srgb, var(--primary) 28%, var(--card-bg)); }
+
+@media (max-width: 340px) {
+	.game-mines { padding: 12px; border-radius: 19px; }
+	.game-mines__stats div { padding: 7px 5px; }
+	.game-mines__message { font-size: .69rem; }
+}

@@ -1,0 +1,13 @@
+---
+import Overview from "@components/insights/Overview.astro";
+import { getArticles } from "@/lib/insights/articles";
+
+const articles = await getArticles(Astro.site ?? Astro.url);
+---
+<Overview title="知识图谱" description="按分类探索笔记，沿着共同标签和文中引用继续阅读。">
+    <insight-view class="knowledge-map card-base" data-view="graph" data-articles={JSON.stringify(articles)} data-pagefind-ignore>正在绘制图谱…</insight-view>
+    <details class="card-base article-index" data-pagefind-ignore>
+        <summary>全部文章 · {articles.length} 篇</summary>
+        <ul>{articles.map(article=><li><a href={article.href}>{article.title}</a><small>{article.category}</small></li>)}</ul>
+    </details>
+</Overview>

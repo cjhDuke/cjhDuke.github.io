@@ -1,0 +1,40 @@
+---
+import ArcadeArt from "@components/ArcadeArt.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import { games } from "@/games/registry";
+import { badges } from "@/lib/achievements";
+import "@/styles/play.css";
+---
+<MainGridLayout title="游乐场" description="在浮空岛玩一局，收集通关徽章。">
+    <arcade-host data-pagefind-body>
+        <header class="play-head"><h1>游乐场</h1><a href="#badges">我的成就 <span data-count></span> ↓</a></header>
+        <section class="challenge">
+            <div>
+                <p>今日挑战 · 递归</p>
+                <h2>汉诺塔</h2>
+                <p data-daily>用最少的步数把塔搬到右边。</p>
+                <a href={url("/play/hanoi/")}>开始挑战 →</a>
+            </div>
+            <ArcadeArt id="hanoi"/>
+        </section>
+        <h2>全部游戏</h2>
+        <div class="games">
+            {games.map(game=><a class="card-base" href={url("/play/"+game.id+"/")}>
+                <ArcadeArt id={game.id}/>
+                <strong>{game.title}</strong><p>{game.hint}</p>
+                <small data-best={game.id} data-pagefind-ignore></small>
+            </a>)}
+        </div>
+        <section id="badges" class="card-base">
+            <h2>我的成就</h2>
+            <p>成绩只保存在这个浏览器里，清除站点数据后会重置。</p>
+            <div class="medals">
+                {badges.map(badge=><div data-badge={badge.id}>
+                    <svg viewBox="0 0 48 56" aria-hidden="true"><path fill="currentColor" d="M11 29h26l6 26-19-8-19 8Z"/><circle cx="24" cy="22" r="20" fill="currentColor" stroke="var(--card-bg)" stroke-width="3"/><path d="m24 9 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="var(--card-bg)"/></svg>
+                    <strong>{badge.title}</strong><small>未解锁</small><p>{badge.hint}</p>
+                </div>)}
+            </div>
+        </section>
+    </arcade-host>
+</MainGridLayout>

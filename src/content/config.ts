@@ -22,7 +22,17 @@ const postsCollection = defineCollection({
 const specCollection = defineCollection({
 	schema: z.object({}),
 });
+const moments = defineCollection({
+	schema: z.object({
+		summary: z.string().trim().min(1),
+		published: z.coerce.date(),
+		tags: z.array(z.string()).default([]),
+		mood: z.string().optional(),
+		draft: z.boolean().default(false),
+	}),
+});
 export const collections = {
+	moments,
 	posts: postsCollection,
 	spec: specCollection,
 };

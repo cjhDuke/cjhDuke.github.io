@@ -1,0 +1,23 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import { insightLinks } from "@/lib/personal/sections";
+import "@/styles/insights.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+const { title, description } = Astro.props;
+---
+<MainGridLayout title={title} description={description}>
+    <div class="insights" data-pagefind-body>
+        <header class="card-base">
+            <div><h1>{title}</h1><p>{description}</p></div>
+            <nav aria-label="文章探索" data-pagefind-ignore>
+                {insightLinks.map(link=><a href={url(link.url)} aria-current={link.name===title?"page":undefined}>{link.name}</a>)}
+            </nav>
+        </header>
+        <slot/>
+    </div>
+</MainGridLayout>

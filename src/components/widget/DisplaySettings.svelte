@@ -2,7 +2,52 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { getDefaultHue, getHue, setHue } from "@utils/setting-utils";
+import { applyReadingOptions, getAppearance, getDefaultHue, getHue, readReadingOptions, setAppearance, setHue } from "@utils/setting-utils";
+import { onMount } from "svelte";
+import { siteConfig } from "@/config";
+import { getIsland, setFox } from "@/lib/island/state";
+import { readSky, saveSky } from "@/lib/sky/preferences";
+
+let fox = true;
+let sky = readSky();
+let appearance = getAppearance();
+let reading = readReadingOptions();
+
+function syncAppearance() {
+	appearance = getAppearance();
+	sky = readSky();
+}
+
+onMount(() => {
+	const syncFox = () => { fox = getIsland().visible; };
+	syncFox();
+	window.addEventListener("island:change", syncFox);
+	return () => window.removeEventListener("island:change", syncFox);
+});
+
+onMount(() => {
+	window.addEventListener("sky:change", syncAppearance);
+	return () => window.removeEventListener("sky:change", syncAppearance);
+});
+
+function updateSky(event: Event) {
+	if (event.target instanceof HTMLSelectElement && event.target.name === "appearance") {
+		setAppearance(appearance);
+		return;
+	}
+	saveSky(sky);
+	window.dispatchEvent(new CustomEvent("sky:change", { detail: { ...sky } }));
+}
+
+function resetDisplay() {
+	setFox(true);
+	sky = { skyTime: "auto", motion: "auto", seasonal: true, clicks: false, parallax: true };
+	saveSky(sky);
+	setAppearance("auto");
+	reading = { size: 17, plane: false };
+	applyReadingOptions(reading.size, reading.plane);
+	resetHue();
+}
 
 let hue = getHue();
 const defaultHue = getDefaultHue();
@@ -17,6 +62,55 @@ $: if (hue || hue === 0) {
 </script>
 
 <div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-4 py-4">
+    {#if siteConfig.banner.enable}
+        <fieldset class="text-neutral-800 dark:text-neutral-100" on:change={updateSky}>
+            <legend>外观与天空</legend>
+            <label>主题联动
+                <select name="appearance" bind:value={appearance}>
+                    <option value="auto">随当地时间</option>
+                    <option value="system">跟随系统</option>
+                    <option value="dawn">清晨 · 浅色</option>
+                    <option value="day">白昼 · 浅色</option>
+                    <option value="dusk">黄昏 · 深色</option>
+                    <option value="night">星夜 · 深色</option>
+                </select>
+            </label>
+            <label>动效质量
+                <select bind:value={sky.motion}>
+                    <option value="auto">自动</option>
+                    <option value="full">完整</option>
+                    <option value="light">轻量</option>
+                    <option value="static">静态</option>
+                </select>
+            </label>
+            <label>鼠标视差<input type="checkbox" bind:checked={sky.parallax} /></label>
+            <label>四季飘落<input type="checkbox" bind:checked={sky.seasonal} /></label>
+            <label>点击星光<input type="checkbox" bind:checked={sky.clicks} /></label>
+            <p>以上三项用于完整动效。文章页的天空保持静态，系统减少动效设置优先。</p>
+        </fieldset>
+    {/if}
+    <fieldset class="text-neutral-800 dark:text-neutral-100 mt-4" on:change={() => applyReadingOptions(reading.size, reading.plane)}>
+        <legend>阅读</legend>
+        <label>正文字号
+            <select bind:value={reading.size}>
+                {#each [15,16,17,18,19,20,21,22] as size}
+                    <option value={size}>{size} px</option>
+                {/each}
+            </select>
+        </label>
+        <label>进度条小飞机<input type="checkbox" bind:checked={reading.plane} /></label>
+    </fieldset>
+    <fieldset class="text-neutral-800 dark:text-neutral-100 mt-4">
+        <legend>浮空岛</legend>
+        <p>按反引号键（&#96;）打开终端。游戏和实验中快捷键停用。</p>
+        <label>显示云狐<input type="checkbox" data-fox-toggle checked={fox} on:change={event => setFox(event.currentTarget.checked)} /></label>
+        <div class="flex gap-2">
+            <button type="button" class="btn-regular flex-1 rounded-lg py-2" data-island-terminal>岛屿终端</button>
+            <button type="button" class="btn-regular flex-1 rounded-lg py-2" data-island-book>彩蛋手册</button>
+        </div>
+    </fieldset>
+    <button type="button" class="btn-regular w-full rounded-lg h-10 mt-3" on:click={resetDisplay}>恢复默认设置</button>
+    {#if !siteConfig.themeColor.fixed}
     <div class="flex flex-row gap-2 mb-3 items-center justify-between">
         <div class="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ml-3
             before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
@@ -41,11 +135,41 @@ $: if (hue || hue === 0) {
         <input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" bind:value={hue}
                class="slider" id="colorSlider" step="5" style="width: 100%">
     </div>
+    {/if}
 </div>
 
 
 <style lang="stylus">
     #display-setting
+      max-width calc(100vw - 2rem)
+      max-height calc(100dvh - 6rem)
+      overflow-y auto
+      &.float-panel-closed
+        visibility hidden
+      legend
+        font-size 1.15rem
+        font-weight bold
+        color var(--primary)
+      label
+        display flex
+        justify-content space-between
+        align-items center
+        min-height 2.8rem
+        cursor pointer
+      select
+        width 9.5rem
+        padding .4rem
+        border-radius .6rem
+        background var(--btn-regular-bg)
+        color var(--btn-content)
+      input[type="checkbox"]
+        width 1.2rem
+        height 1.2rem
+        accent-color var(--primary)
+      p
+        font-size .85rem
+        opacity .8
+        margin-top .5rem
       input[type="range"]
         -webkit-appearance none
         height 1.5rem

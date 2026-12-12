@@ -21,6 +21,7 @@ import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.m
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkMarkHighlight } from "./src/plugins/remark-mark-highlight.mjs";
+import { rehypeArticleLinks } from "./src/plugins/rehype-article-links.mjs";
 import { rehypePostHtmlImages } from "./src/plugins/rehype-post-html-images.mjs";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
@@ -119,6 +120,7 @@ export default defineConfig({
 			parseDirectiveNode,
 		],
 		rehypePlugins: [
+			rehypeArticleLinks,
 			[rehypeKatex, { strict: false }],
 			rehypePostHtmlImages,
 			rehypeSlug,

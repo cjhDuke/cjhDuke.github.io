@@ -1,0 +1,176 @@
+---
+import { getCategoryUrl, getTagUrl } from "@utils/url-utils";
+import type { Article } from "@/lib/insights/model";
+import { buildPublicationData } from "./data";
+
+interface Props {
+	articles: Article[];
+}
+
+const { articles } = Astro.props;
+const data = buildPublicationData(articles);
+const weeks: ((typeof data.heatmap)[number] | null)[][] = [];
+if (data.heatmap.length > 0) {
+	const firstWeekday =
+		(new Date(`${data.startDate}T00:00:00Z`).getUTCDay() + 6) % 7;
+	const padded = [
+		...Array.from({ length: firstWeekday }, () => null),
+		...data.heatmap,
+	];
+	for (let index = 0; index < padded.length; index += 7)
+		weeks.push(padded.slice(index, index + 7));
+}
+const months = weeks.map((week, index) => {
+	const first = week.find((day) => day?.date.endsWith("-01"));
+	return first && index < weeks.length - 1
+		? `${Number(first.date.slice(5, 7))}月`
+		: "";
+});
+const recent = articles.filter(
+	(article) => article.date >= (data.startDate ?? ""),
+);
+const maxCategoryCount = Math.max(
+	1,
+	...data.categories.map(({ count }) => count),
+);
+---
+
+<section class="publication" aria-label="文章发表统计">
+	{data.heatmap.length > 0 ? (
+		<section class="chart-card heatmap-card" aria-labelledby="publication-heatmap-title">
+			<div class="section-heading">
+				<div>
+					<h2 id="publication-heatmap-title">发布时间</h2>
+					<p>统计范围：{data.startDate} 至 {data.endDate}，共 365 天</p>
+				</div>
+				<div class="legend" aria-label="颜色越深，当日发表文章越多">
+					<span>少</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>多</span>
+				</div>
+			</div>
+			<div class="month-axis" aria-hidden="true">{months.map(month => <span>{month}</span>)}</div>
+            <div class="heatmap-scroll">
+				<div class="heatmap" role="group" aria-label={`最近一年每天的文章发表数量，最多 ${data.maxDailyCount} 篇`}>
+					{weeks.map((week) => (
+						<div class="week">
+							{week.map((day) => day ? (
+								<span class={`day level-${day.level}`} title={`${day.date}：${day.count} 篇`} aria-label={`${day.date}：${day.count} 篇`} tabindex={day.count ? 0 : undefined}></span>
+							) : <span class="day outside" aria-hidden="true"></span>)}
+						</div>
+					))}
+				</div>
+				<div class="weekday-labels" aria-hidden="true"><span>一</span><span>三</span><span>五</span><span>日</span></div>
+			</div>
+			<p class="chart-note">每格代表一天，颜色越深，发布的文章越多。</p>
+            <details class="daily-index">
+                <summary>按日期查看这一年的文章</summary>
+                <ul>{recent.map(article=>
+                    <li><time datetime={article.date}>{article.date}</time><a href={article.href}>{article.title}</a></li>
+                )}</ul>
+            </details>
+        </section>
+
+        <div class="distribution-grid">
+			<section class="chart-card" aria-labelledby="publication-category-title">
+				<div class="section-heading compact-heading">
+					<div><h2 id="publication-category-title">分类分布</h2><p>点击分类查看相关文章</p></div>
+				</div>
+				<ul class="category-list">
+					{data.categories.map(({ name, count }) => (
+						<li>
+							<a href={getCategoryUrl(name)} title={`查看「${name}」分类文章`}>
+								<span class="category-name">{name}</span>
+								<span class="bar-track"><span class="bar-fill" style={`--bar-width:${(count / maxCategoryCount) * 100}%`}></span></span>
+								<span class="count">{count}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="chart-card" aria-labelledby="publication-tags-title">
+				<div class="section-heading compact-heading">
+					<div><h2 id="publication-tags-title">热门标签</h2><p>按文章使用次数排序 · 前 10 项</p></div>
+				</div>
+				<div class="tag-list">
+					{data.tags.map(({ name, count }) => (
+						<a href={getTagUrl(name)} title={`查看「${name}」标签文章`}><span>#{name}</span><small>{count}</small></a>
+					))}
+				</div>
+			</section>
+		</div>
+	) : (
+		<div class="chart-card empty-state"><span aria-hidden="true">✳</span><h2>还没有可展示的文章</h2><p>发布文章后，这里会出现发布时间、分类和标签统计。</p></div>
+	)}
+</section>
+
+<style>
+	.publication {
+		--publication-ink: var(--ins-ink, #26313a);
+		--publication-muted: var(--ins-muted, #78838d);
+		--publication-accent: var(--ins-accent, #4c9c83);
+		--publication-tint: var(--ins-tint, #e8f3ee);
+		--publication-card: var(--card-bg, #fff);
+		--publication-divider: var(--line-divider, #e7e9e8);
+		color: var(--publication-ink);
+		font-family: inherit;
+	}
+	.chart-card { min-width: 0; padding: 1.2rem; border: 1px solid var(--publication-divider); border-radius: 1rem; background: var(--publication-card); }
+	.heatmap-card { margin-bottom: 1rem; }
+	.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; margin-bottom: 1.2rem; }
+	h2 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; }
+	.section-heading p, .chart-note, .empty-state p { margin: .3rem 0 0; color: var(--publication-muted); font-size: .78rem; line-height: 1.6; }
+	.legend { display: flex; flex: none; align-items: center; gap: .22rem; color: var(--publication-muted); font-size: .65rem; }
+	.legend i { width: .58rem; height: .58rem; border-radius: 2px; }
+	.month-axis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0 0 .35rem 1.05rem;white-space:nowrap;color:var(--publication-muted);font-size:.7rem}
+    .daily-index{margin-top:.65rem;font-size:.85rem}
+    .daily-index summary,.daily-index a{color:var(--publication-accent);cursor:pointer;font-weight:600}
+    .daily-index li{display:flex;gap:.75rem;align-items:baseline;margin-top:.55rem}
+    .daily-index time{flex:none;color:var(--publication-muted)}
+    .daily-index a{overflow-wrap:anywhere}
+    .daily-index a:hover{text-decoration:underline}
+    .heatmap-scroll { position: relative; padding: 0 0 0 1.05rem; }
+	.heatmap { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; width: 100%; }
+	.week { display: grid; grid-template-rows: repeat(7, 1fr); gap: 2px; }
+	.day { display: block; aspect-ratio: 1; min-width: 0; border-radius: 2px; background: var(--publication-tint); }
+	.day.level-1, .legend .level-1 { background: color-mix(in srgb, var(--publication-accent) 26%, var(--publication-card)); }
+	.day.level-2, .legend .level-2 { background: color-mix(in srgb, var(--publication-accent) 48%, var(--publication-card)); }
+	.day.level-3, .legend .level-3 { background: color-mix(in srgb, var(--publication-accent) 72%, var(--publication-card)); }
+	.day.level-4, .legend .level-4 { background: var(--publication-accent); }
+	.day.outside { visibility: hidden; }
+	.day[title] { cursor: help; }
+	.heatmap-scroll:has(.day:focus-visible) + .chart-note{visibility:hidden}
+    .day:focus-visible::after{content:attr(title);position:absolute;top:calc(100% + .7rem);left:1rem;color:var(--publication-ink);font-size:.82rem}
+    .day[title]:focus-visible { outline: 2px solid var(--publication-ink); outline-offset: 1px; }
+	.weekday-labels { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--publication-muted); font-size: .58rem; line-height: .68rem; }
+	.chart-note { margin-top: .75rem; }
+	.distribution-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+	.compact-heading { margin-bottom: .9rem; }
+	.category-list { display: grid; gap: .68rem; margin: 0; padding: 0; list-style: none; }
+	.category-list a { display: grid; grid-template-columns: minmax(3rem, 6.5rem) minmax(1rem, 1fr) 1.5rem; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+	.category-name { overflow: hidden; color: var(--publication-ink); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+	.bar-track { height: .42rem; overflow: hidden; border-radius: 99px; background: var(--publication-tint); }
+	.bar-fill { display: block; width: var(--bar-width); height: 100%; border-radius: inherit; background: var(--publication-accent); }
+	.count { color: var(--publication-muted); font-size: .72rem; text-align: right; }
+	.category-list a:hover .category-name, .tag-list a:hover { color: var(--publication-accent); }
+	.tag-list { display: flex; flex-wrap: wrap; gap: .48rem; }
+	.tag-list a { display: inline-flex; max-width: 100%; align-items: center; gap: .38rem; padding: .38rem .58rem; border: 1px solid var(--publication-divider); border-radius: 99px; color: var(--publication-ink); font-size: .75rem; text-decoration: none; }
+	.tag-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.tag-list small { color: var(--publication-muted); font-size: .65rem; }
+	.category-list a:focus-visible, .tag-list a:focus-visible { border-radius: .3rem; outline: 2px solid var(--publication-accent); outline-offset: 2px; }
+	.empty-state { display: grid; justify-items: center; padding: 2.5rem 1.2rem; text-align: center; }
+	.empty-state > span { margin-bottom: .6rem; color: var(--publication-accent); font-size: 1.5rem; }
+	.empty-state p { max-width: 25rem; }
+	@media (max-width: 560px) {
+		.chart-card { padding: .9rem; border-radius: .85rem; }
+		.section-heading { flex-wrap: wrap; margin-bottom: 1rem; }
+		.legend { margin-left: auto; }
+		.month-axis{font-size:.58rem}.heatmap { gap: 1px; }
+		.week { gap: 1px; }
+		.day { border-radius: 1px; }
+		.distribution-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+		.category-list a { grid-template-columns: minmax(3rem, 6.5rem) minmax(1rem, 1fr) 1.5rem; }
+	}
+	:global(html.dark) .day.level-1, :global(html.dark) .legend .level-1 { background: color-mix(in srgb, var(--publication-accent) 34%, var(--publication-card)); }
+	:global(html.dark) .day.level-2, :global(html.dark) .legend .level-2 { background: color-mix(in srgb, var(--publication-accent) 55%, var(--publication-card)); }
+	:global(html.dark) .day.level-3, :global(html.dark) .legend .level-3 { background: color-mix(in srgb, var(--publication-accent) 76%, var(--publication-card)); }
+</style>

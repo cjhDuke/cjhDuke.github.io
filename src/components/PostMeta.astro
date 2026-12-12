@@ -13,6 +13,7 @@ interface Props {
 	category: string | null;
 	hideTagsForMobile?: boolean;
 	hideUpdateDate?: boolean;
+	enhancedFocus?: boolean;
 }
 const {
 	published,
@@ -21,11 +22,12 @@ const {
 	category,
 	hideTagsForMobile = false,
 	hideUpdateDate = false,
+	enhancedFocus = false,
 } = Astro.props;
 const className = Astro.props.class;
 ---
 
-<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
+<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2 motion-reduce:transition-none", className]}>
     <!-- publish date -->
     <div class="flex items-center">
         <div class="meta-icon"
@@ -54,8 +56,8 @@ const className = Astro.props.class;
         </div>
         <div class="flex flex-row flex-nowrap items-center">
             <a href={getCategoryUrl(category)} aria-label={`View all posts in the ${category} category`}
-               class="link-lg transition text-50 text-sm font-medium
-                            hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
+               class:list={["link-lg transition text-50 text-sm font-medium hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap", {"rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1 motion-reduce:transition-none": enhancedFocus}]}
+               >
                 {category || i18n(I18nKey.uncategorized)}
             </a>
         </div>
@@ -71,8 +73,8 @@ const className = Astro.props.class;
             {(tags && tags.length > 0) && tags.map((tag, i) => (
                 <div class:list={[{"hidden": i == 0}, "mx-1.5 text-[var(--meta-divider)] text-sm"]}>/</div>
                 <a href={getTagUrl(tag)} aria-label={`View all posts with the ${tag.trim()} tag`}
-                   class="link-lg transition text-50 text-sm font-medium
-                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
+                   class:list={["link-lg transition text-50 text-sm font-medium hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap", {"rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1 motion-reduce:transition-none": enhancedFocus}]}
+                   >
                     {tag.trim()}
                 </a>
             ))}

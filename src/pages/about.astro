@@ -3,9 +3,12 @@
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
 import Giscus from "@components/widget/Giscus.astro";
+import { getSortedPostsList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostUrlBySlug } from "@utils/url-utils";
+import Space from "../components/personal/Space.astro";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const aboutPost = await getEntry("spec", "about");
 
@@ -14,8 +17,15 @@ if (!aboutPost) {
 }
 
 const { Content } = await render(aboutPost);
+const oldestFirst = (await getSortedPostsList()).reverse();
+const subjects = new Set<string>();
+const milestones = oldestFirst.filter(({ data }) => {
+	if (data.draft || !data.category || subjects.has(data.category)) return false;
+	subjects.add(data.category);
+	return true;
+});
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
+<Space title={i18n(I18nKey.about)} subtitle="Duke Chen 的学习方向、开发兴趣和联系方式。">
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
             <Markdown class="mt-2">
@@ -23,5 +33,21 @@ const { Content } = await render(aboutPost);
             </Markdown>
         </div>
     </div>
+    {milestones.length > 0 && <section class="card-base p-6 md:p-9 mt-4">
+        <h2 class="text-xl font-bold mb-2">学习足迹</h2>
+        <p class="text-[var(--space-muted)] mb-5">从每个分类的第一篇公开笔记，回看一路写过的主题。</p>
+        {milestones.map(({ data, slug }) => <a class="milestone" href={getPostUrlBySlug(slug)}>
+            <time datetime={data.published.toISOString()}>{formatDateToYYYYMMDD(data.published)}</time>
+            <div><strong>{data.category}</strong><p>{data.title} ↗</p></div>
+        </a>)}
+    </section>}
     <Giscus />
-</MainGridLayout>
+</Space>
+
+<style>
+    .milestone { display: grid; grid-template-columns: 7.5rem 1fr; padding: .6rem 0 .9rem 1rem; border-left: 2px solid var(--line-color); position: relative; }
+    .milestone::before { content: ""; position: absolute; left: -6px; top: 1rem; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; }
+    time { font-variant-numeric: tabular-nums; color: var(--space-muted); font-size: .9rem; }
+    .milestone p { color: var(--btn-content); margin-top: .25rem; }
+    .milestone:hover p { text-decoration: underline; }
+</style>

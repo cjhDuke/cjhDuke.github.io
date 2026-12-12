@@ -1,20 +1,45 @@
 ---
 import { Icon } from "astro-icon/components";
+import { insightLinks, laboratory, playground, portfolio, sections } from "@/lib/personal/sections";
 import { type NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
 interface Props {
 	links: NavBarLink[];
+	randomPostUrl: string | null;
+	archiveCurrent: boolean;
 }
 
 const links = Astro.props.links;
+const randomPostUrl = Astro.props.randomPostUrl;
+const archiveCurrent = Astro.props.archiveCurrent;
+const archiveLink = links.find((link) => link.url.replace(/\/$/, "") === "/archive");
+const primaryLinks = links.filter((link) => link.url !== "/about/" && link !== archiveLink);
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
-    {links.map((link) => (
-        <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+<div id="nav-menu-panel" class="float-panel float-panel-closed absolute right-4 top-[4.75rem] z-[60] max-h-[calc(100vh-5.5rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto px-2 py-2 transition-all md:hidden text-neutral-800 dark:text-neutral-100" aria-label="移动导航菜单" aria-hidden="true">
+    {archiveLink && <div class="px-3 pb-1 pt-2 text-xs font-bold text-black/45 dark:text-white/45">文章</div>}
+    {archiveLink && <a data-archive-link href={url(archiveLink.url)} aria-current={archiveCurrent ? "page" : undefined} class="group flex items-center justify-between rounded-lg py-2 pl-3 pr-1 hover:bg-[var(--btn-plain-bg-hover)]">
+        <span class="font-bold">归档</span><Icon name="material-symbols:chevron-right-rounded" class="text-[1.25rem] text-[var(--primary)]" />
+    </a>}
+    {insightLinks.map(link => <a data-nav-current href={url(link.url)} class="block rounded-lg px-3 py-2 font-bold hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
+    {randomPostUrl && <a data-random-post href={randomPostUrl} class="group flex items-center justify-between rounded-lg py-2 pl-3 pr-1 hover:bg-[var(--btn-plain-bg-hover)]">
+        <span class="font-bold">随机文章</span><Icon name="material-symbols:shuffle-rounded" class="text-[1.1rem] text-[var(--primary)]" />
+    </a>}
+    <a data-nav-current href={url(laboratory.url)} class="block px-3 py-2 font-bold">{laboratory.name}</a>
+    <a data-nav-current href={url(playground.url)} class="block px-3 py-2 font-bold">{playground.name}</a>
+    <a data-nav-current href={url(portfolio.url)} class="block px-3 py-2 font-bold">{portfolio.name}</a>
+    {sections.map((section) => <section class="border-t border-[var(--line-divider)] py-2">
+        <h2 class="px-3 py-1 text-sm text-[var(--btn-content)]">{section.name}</h2>
+        <div class="grid grid-cols-2">
+            {section.links.map((link) => <a data-nav-current href={url(link.url)} class="rounded-lg px-3 py-2 font-bold hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
+        </div>
+    </section>)}
+    {primaryLinks.map((link) => (
+        <a data-nav-current={!link.external ? true : undefined} href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
             hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
         "
            target={link.external ? "_blank" : null}
+           data-archive-link={link.url.replace(/\/$/, "") === "/archive" ? true : undefined}
         >
             <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
                 {link.name}

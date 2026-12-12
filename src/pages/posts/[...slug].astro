@@ -6,7 +6,8 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getDir, getPostUrlBySlug } from "@utils/url-utils";
+import { experiments } from "@/experiments/registry";
+import { getDir, getPostUrlBySlug, url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import { licenseConfig } from "src/config";
 import Giscus from "@components/widget/Giscus.astro";
@@ -24,6 +25,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const experiment = experiments.find((item) => item.post === entry.slug);
 const { Content, headings } = await entry.render();
 
 const { remarkPluginFrontmatter } = await entry.render();
@@ -93,6 +95,7 @@ const jsonLd = {
                         tags={entry.data.tags}
                         category={entry.data.category}
                 ></PostMetadata>
+                {experiment && <a data-lab-link data-pagefind-ignore class="btn-regular inline-flex rounded-lg px-4 py-2 mb-5 font-bold" href={url("/lab/" + experiment.id + "/")}>动手实验 · {experiment.title} ↗</a>}
                 {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
             </div>
 
@@ -106,6 +109,7 @@ const jsonLd = {
             <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>
+            {!entry.data.draft && <reading-marker data-slug={entry.slug} hidden></reading-marker>}
 
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
 

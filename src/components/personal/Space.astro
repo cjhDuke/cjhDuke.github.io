@@ -1,0 +1,76 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { pathsEqual, url } from "@utils/url-utils";
+import { sections } from "@/lib/personal/sections";
+
+interface Props {
+	title: string;
+	subtitle: string;
+}
+
+const { title, subtitle } = Astro.props;
+const current = (path: string) => pathsEqual(Astro.url.pathname, url(path));
+const group = sections.find((section) =>
+	section.links.some((link) => current(link.url)),
+);
+---
+
+<MainGridLayout title={title} description={subtitle}>
+    <div class="space-page" data-pagefind-body={current("/about/") ? undefined : ""}>
+        <header class="masthead card-base">
+            <svg viewBox="0 0 220 135" class="skyline" fill="none" aria-hidden="true">
+                <circle cx="137" cy="63" r="52" fill="currentColor" opacity=".08"/>
+                <path d="M3 105Q32 117 50 81T109 67T171 34" stroke="currentColor" stroke-width="1.7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                <path d="M133 33L202 12 173 68 162 43Z" fill="var(--card-bg)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M202 12L162 43 156 61 168 53" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M69 108h133M91 108q0-21 20-17 14-24 32 0 22-6 23 17" stroke="currentColor" stroke-width="2" opacity=".45"/>
+                <path d="M88 14l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="currentColor"/>
+            </svg>
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+            {group && <nav aria-label={group.name} data-pagefind-ignore>
+                {group.links.map((link) => <a aria-current={current(link.url) ? "page" : undefined} href={url(link.url)}>{link.name}</a>)}
+            </nav>}
+        </header>
+        <slot />
+    </div>
+</MainGridLayout>
+
+<style>
+    .space-page {
+        --space-muted: #546d80;
+        min-width: 0;
+        color: #183850;
+        overflow-wrap: anywhere;
+    }
+    :global(.dark) .space-page { color: #ecf6ff; --space-muted: #b9c8db; }
+    .masthead {
+        margin-bottom: 1rem;
+        position: relative;
+        padding: 1.6rem 2rem;
+        background-image: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--primary) 10%, transparent));
+    }
+    h1 { font-size: 2rem; line-height: 1.3; font-weight: 750; }
+    p { color: var(--space-muted); margin-top: .45rem; max-width: 74%; }
+    nav { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1rem; }
+    nav a {
+        display: grid;
+        place-items: center;
+        min-height: 2.65rem;
+        padding: 0 1rem;
+        font-size: .94rem;
+        font-weight: 600;
+        border-radius: 1.5rem;
+        color: var(--space-muted);
+    }
+    nav a:hover, nav a[aria-current] { background: var(--btn-regular-bg); color: var(--btn-content); }
+    .skyline { position: absolute; right: 3%; top: 50%; width: 23%; transform: translateY(-50%); color: var(--primary); pointer-events: none; }
+    @media(max-width: 640px) {
+        .masthead { padding: 1.3rem; }
+        h1 { font-size: 1.7rem; }
+        p { max-width: 100%; font-size: .96rem; }
+        .skyline { width: 5rem; top: 1.9rem; }
+        nav { gap: .1rem; }
+        nav a { padding: 0 .8rem; min-height: 2.85rem; }
+    }
+</style>

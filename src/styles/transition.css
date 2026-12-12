@@ -1,9 +1,9 @@
 /* Page transition animations with Swup */
 html.is-changing .transition-swup-fade {
-    @apply transition-all duration-200
+    transition: opacity 180ms ease, transform 220ms ease-out;
 }
 html.is-animating .transition-swup-fade {
-    @apply opacity-0 translate-y-4
+    @apply opacity-0 translate-y-2
 }
 
 /* Fade-in animations for components */
@@ -50,4 +50,14 @@ html.is-animating .transition-swup-fade {
 #post-container :nth-child(4) { animation-delay: calc(var(--content-delay) + 175ms) }
 #post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms) }
 #post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms) }
+
+@media (prefers-reduced-motion: reduce) {
+    .onload-animation, html.is-animating .transition-swup-fade {
+        transition: none !important;
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    #main-grid, #reading-progress-bar, #top-row { transition: none !important; }
+}
 

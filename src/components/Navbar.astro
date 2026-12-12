@@ -1,16 +1,21 @@
 ---
 import { Icon } from "astro-icon/components";
+import { insightLinks, laboratory, playground, portfolio, sections } from "@/lib/personal/sections";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
-import { url } from "../utils/url-utils";
+import { getSortedPosts } from "../utils/content-utils";
+import { getPostUrlBySlug, url } from "../utils/url-utils";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
-
+const sortedPosts = await getSortedPosts();
+const currentPostSlug = Astro.url.pathname.match(/\/posts\/(.*?)(?:\/|$)/)?.[1];
+const randomCandidates = sortedPosts.filter((post) => post.slug !== currentPostSlug);
+const randomPost = randomCandidates.length > 0 ? randomCandidates[Math.floor(Math.random() * randomCandidates.length)] : null;
 let links: NavBarLink[] = navBarConfig.links.map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
 		if (typeof item === "number") {
@@ -19,90 +24,178 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		return item;
 	},
 );
+const archiveLink = links.find((link) => link.url.replace(/\/$/, "") === "/archive");
+const homeLink = links.find((link) => link.url === "/");
+const primaryLinks = links.filter((link) => link !== homeLink && link !== archiveLink && link.url !== "/about/");
 ---
 <div id="navbar" class="z-50 onload-animation">
     <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
     <div class:list={[
         className,
-        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
-            <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
+        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]} data-random-posts={JSON.stringify(sortedPosts.map((post) => ({ slug: post.slug, title: post.data.title, href: getPostUrlBySlug(post.slug) })))} data-archive-href={archiveLink ? url(archiveLink.url) : ""}>
+        <a data-nav-current href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-1 lg:px-5 font-bold active:scale-95">
+            <div class="flex flex-row text-[var(--primary)] items-center text-md whitespace-nowrap max-[360px]:text-xs">
+                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2 max-[360px]:hidden" />
                 {siteConfig.title}
             </div>
         </a>
-        <div class="hidden md:flex">
-            {links.map((l) => {
-                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
+        <nav aria-label="主导航" class="hidden md:flex items-center">
+            {homeLink && <a data-nav-current href={url(homeLink.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{homeLink.name}</a>}
+            {archiveLink && <div class="relative group text-neutral-800 dark:text-neutral-100">
+                <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="article-menu-panel" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95" id="article-menu-switch">
+                    文章 <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
+                </button>
+                <div id="article-menu-panel" class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-40 p-2 transition-all" role="menu" aria-labelledby="article-menu-switch">
+                    <a role="menuitem" data-archive-link href={url(archiveLink.url)} aria-current={Astro.url.pathname.replace(/\/$/, "") === new URL(url(archiveLink.url), Astro.url).pathname.replace(/\/$/, "") ? "page" : undefined} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">归档</a>
+                    {insightLinks.map(link => <a data-nav-current role="menuitem" href={url(link.url)} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
+                    {randomPost && <a role="menuitem" data-random-post href={getPostUrlBySlug(randomPost.slug)} class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">随机文章</a>}
+                </div>
+            </div>}
+            <a data-nav-current href={url(laboratory.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{laboratory.name}</a>
+            <a data-nav-current href={url(playground.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{playground.name}</a>
+            <a data-nav-current href={url(portfolio.url)} class="btn-plain rounded-lg h-11 font-bold px-5">{portfolio.name}</a>
+            {sections.map((section) => (
+                <div class="relative">
+                    <button type="button" id={`${section.id}-menu-switch`} aria-expanded="false" aria-controls={`${section.id}-menu-panel`} class="btn-plain rounded-lg h-11 font-bold px-5">
+                        {section.name} <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-lg" />
+                    </button>
+                    <div id={`${section.id}-menu-panel`} class="float-panel float-panel-closed absolute left-0 top-full z-50 min-w-36 p-2 text-neutral-800 dark:text-neutral-100">
+                        {section.links.map((link) => <a href={url(link.url)} data-nav-current class="block rounded-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)]">{link.name}</a>)}
+                    </div>
+                </div>
+            ))}
+            {primaryLinks.map((link) => {
+                return <a data-nav-current={!link.external ? true : undefined} aria-label={link.name} href={link.external ? link.url : url(link.url)} target={link.external ? "_blank" : null}
                           class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
                 >
                     <div class="flex items-center">
-                        {l.name}
-                        {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
+                        {link.name}
+                        {link.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
                     </div>
                 </a>;
             })}
-        </div>
-        <div class="flex">
+        </nav>
+        <div class="flex items-center min-w-0">
             <!--<SearchPanel client:load>-->
             <Search client:only="svelte"></Search>
-            {!siteConfig.themeColor.fixed && (
-                    <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
-                        <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
+            {(siteConfig.banner.enable || !siteConfig.themeColor.fixed) && (
+                    <button aria-label="显示设置" title="显示设置" aria-expanded="false" aria-controls="display-setting" class="btn-plain scale-animation rounded-lg h-11 w-11 shrink-0 active:scale-90" id="display-settings-switch">
+                        <Icon name="material-symbols:settings-outline-rounded" class="text-[1.4rem]"></Icon>
                     </button>
             )}
             <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
+            <button type="button" aria-label="打开导航菜单" name="Nav Menu" aria-expanded="false" aria-controls="nav-menu-panel" class="btn-plain scale-animation rounded-lg w-11 h-11 shrink-0 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
         </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
+        <NavMenuPanel links={links} randomPostUrl={randomPost ? getPostUrlBySlug(randomPost.slug) : null} archiveCurrent={archiveLink ? Astro.url.pathname.replace(/\/$/, "") === new URL(url(archiveLink.url), Astro.url).pathname.replace(/\/$/, "") : false}></NavMenuPanel>
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
 </div>
 
 <script>
-function switchTheme() {
-    if (localStorage.theme === 'dark') {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-    } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
+import { sections } from "@/lib/personal/sections";
+
+const panelPairs = [
+    ...sections.map(({ id }) => [`${id}-menu-panel`, `${id}-menu-switch`] as const),
+    ["article-menu-panel", "article-menu-switch"],
+    ["nav-menu-panel", "nav-menu-switch"],
+    ["display-setting", "display-settings-switch"],
+] as const;
+
+function syncPanels(activeId?: string) {
+    for (const [panelId, buttonId] of panelPairs) {
+        const panel = document.getElementById(panelId);
+        const button = document.getElementById(buttonId);
+        if (!panel || !button) continue;
+        const open = activeId === panelId;
+        panel.classList.toggle("float-panel-closed", !open);
+        panel.toggleAttribute("inert", !open);
+        panel.setAttribute("aria-hidden", String(!open));
+        button.setAttribute("aria-expanded", String(open));
+        if (buttonId === "nav-menu-switch") button.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
     }
 }
 
-function loadButtonScript() {
-    let switchBtn = document.getElementById("scheme-switch");
-    if (switchBtn) {
-        switchBtn.onclick = function () {
-            switchTheme()
-        };
+function updateRandomPosts() {
+    const navbar = document.getElementById("navbar");
+    const navContent = navbar?.querySelector("[data-random-posts]");
+    const posts = JSON.parse(navContent?.getAttribute("data-random-posts") ?? "[]") as { slug: string; href: string }[];
+    const candidates = posts.filter((post) => new URL(post.href, location.href).pathname !== location.pathname);
+    const selectedPost = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+    for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[data-random-post]")) {
+        if (selectedPost) anchor.href = selectedPost.href;
+        else anchor.removeAttribute("href");
     }
-
-    let settingBtn = document.getElementById("display-settings-switch");
-    if (settingBtn) {
-        settingBtn.onclick = function () {
-            let settingPanel = document.getElementById("display-setting");
-            if (settingPanel) {
-                settingPanel.classList.toggle("float-panel-closed");
-            }
-        };
+    const archiveHref = navContent?.getAttribute("data-archive-href");
+    const archivePath = archiveHref ? new URL(archiveHref, location.href).pathname.replace(/\/$/, "") : "";
+    for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[data-archive-link]")) {
+        if (location.pathname.replace(/\/$/, "") === archivePath) anchor.setAttribute("aria-current", "page");
+        else anchor.removeAttribute("aria-current");
     }
-
-    let menuBtn = document.getElementById("nav-menu-switch");
-    if (menuBtn) {
-        menuBtn.onclick = function () {
-            let menuPanel = document.getElementById("nav-menu-panel");
-            if (menuPanel) {
-                menuPanel.classList.toggle("float-panel-closed");
-            }
-        };
+    for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[data-nav-current]")) {
+        const path = new URL(anchor.href, location.href).pathname.replace(/\/$/, "");
+        const current = location.pathname.replace(/\/$/, "");
+        if (path === current) anchor.setAttribute("aria-current", "page");
+        else if (/\/(lab|play)$/.test(path) && current.startsWith(path + "/")) anchor.setAttribute("aria-current", "location");
+        else anchor.removeAttribute("aria-current");
     }
 }
 
-loadButtonScript();
+function initNavbarMenus() {
+    const navbar = document.getElementById("navbar");
+    if (!navbar || navbar.dataset.menusReady) return;
+    navbar.dataset.menusReady = "true";
+    syncPanels();
+    updateRandomPosts();
+    document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        const pair = panelPairs.find(([, buttonId]) => document.getElementById(buttonId)?.contains(target));
+        if (pair) {
+            const panel = document.getElementById(pair[0]);
+            if (!panel) return;
+            const opening = panel.classList.contains("float-panel-closed");
+            syncPanels(opening ? panel.id : undefined);
+            if (opening) (panel.querySelector<HTMLElement>("a, select, button, input") ?? panel).focus();
+            return;
+        }
+        if (!panelPairs.some(([id]) => document.getElementById(id)?.contains(target))) syncPanels();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" && event.target instanceof HTMLElement && panelPairs.some(([, id]) => document.getElementById(id) === event.target)) {
+            event.preventDefault();
+            event.target.click();
+        }
+        if (event.key !== "Escape") return;
+        const active = panelPairs.find(([, id]) => document.getElementById(id)?.getAttribute("aria-expanded") === "true");
+        if (!active) return;
+        const button = document.getElementById(active[1]);
+        syncPanels();
+        button?.focus();
+    });
+    document.addEventListener("island:close-menus", () => syncPanels());
+    document.addEventListener("swup:page:view", () => {
+        syncPanels();
+        updateRandomPosts();
+    });
+}
+
+initNavbarMenus();
 </script>
+
+<style>
+    #navbar nav { white-space: nowrap; }
+    #navbar nav a[aria-current], #navbar nav div:has(a[aria-current]) > button { color: var(--btn-content); }
+    #navbar nav a[aria-current] { background-color: var(--btn-regular-bg); }
+    @media(max-width: 1199px) {
+        #navbar nav :is(button,a).btn-plain { padding-inline: .55rem; }
+    }
+    @media(min-width: 768px) and (max-width: 990px) {
+        #navbar nav :is(button,a).btn-plain { padding-inline: .32rem; }
+        #navbar nav a[target="_blank"] { display: none; }
+    }
+</style>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
 async function loadPagefind() {

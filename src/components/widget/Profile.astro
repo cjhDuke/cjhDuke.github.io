@@ -1,27 +1,41 @@
 ---
+import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "../../config";
-import { url } from "../../utils/url-utils";
+import { formatDateToYYYYMMDD } from "../../utils/date-utils";
+import { getPostUrlBySlug, url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 
 const config = profileConfig;
+const posts = await getCollection("posts", ({ data }) => data.draft !== true);
+const recentDate = (post: (typeof posts)[number]) => post.data.updated ?? post.data.published;
+const recentPost = posts.sort((firstPost, secondPost) => recentDate(secondPost).getTime() - recentDate(firstPost).getTime())[0];
 ---
-<div class="card-base p-3">
+<div class="card-base p-3 md:p-4 rounded-[var(--radius-large)]">
     <a aria-label="Go to About Page" href={url('/about/')}
        class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
-       max-w-[12rem] lg:max-w-none overflow-hidden rounded-xl active:scale-95">
-        <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
+       w-[9rem] h-[9rem] sm:w-[9.5rem] sm:h-[9.5rem] md:w-[9.25rem] md:h-[9.25rem] lg:w-[9.5rem] lg:h-[9.5rem] lg:mx-auto overflow-hidden rounded-full ring-2 ring-black/5 dark:ring-white/10 shadow-sm transition-transform duration-200 hover:scale-[1.025] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--primary)] active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none">
+        <div class="absolute transition pointer-events-none group-hover:bg-black/25 group-focus-visible:bg-black/25 group-active:bg-black/40
         w-full h-full z-50 flex items-center justify-center">
             <Icon name="fa6-regular:address-card"
-                  class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl">
+                  class="transition opacity-0 scale-90 group-hover:scale-100 group-focus-visible:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100 text-white text-4xl motion-reduce:transition-none">
             </Icon>
         </div>
-        <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="mx-auto lg:w-full h-full lg:mt-0 "></ImageWrapper>
+        <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="mx-auto w-full h-full object-cover lg:mt-0"></ImageWrapper>
     </a>
     <div class="px-2">
         <div class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{config.name}</div>
         <div class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div>
-        <div class="text-center text-neutral-400 mb-2.5 transition">{config.bio}</div>
+        <div class="text-center text-neutral-400 mb-2 transition">{config.bio}</div>
+        {recentPost && <a href={getPostUrlBySlug(recentPost.slug)} class="group/recent grid grid-cols-[1fr_auto] items-center gap-1 rounded-lg px-2.5 py-2 my-3 bg-black/[0.025] dark:bg-white/[0.04] transition-colors hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] motion-reduce:transition-none">
+            <span class="col-span-2 text-xs font-bold text-[var(--btn-content)]">最近更新</span>
+            <span class="min-w-0 text-sm text-75 line-clamp-1 group-hover/recent:text-[var(--primary)] group-focus-visible/recent:text-[var(--primary)]">{recentPost.data.title}</span>
+            <time class="shrink-0 text-xs text-75 pt-0.5" datetime={recentDate(recentPost).toISOString()}>{formatDateToYYYYMMDD(recentDate(recentPost))}</time>
+        </a>}
+        <div class="flex justify-center gap-4 text-sm font-semibold mb-3 text-[var(--btn-content)]">
+            <a class="hover:underline" href={url("/now/")}>近况</a>
+            <a class="hover:underline" href={url("/projects/")}>作品集</a>
+        </div>
         <div class="flex flex-wrap gap-2 justify-center mb-1">
             {config.links.length > 1 && config.links.map(item =>
                     <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90">

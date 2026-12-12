@@ -1,0 +1,230 @@
+<div class="sky-overlay" aria-hidden="true">
+  <svg class="cloud cloud-distant" viewBox="0 0 1440 360" preserveAspectRatio="none">
+    <path d="M0 228c71-4 87-43 150-42 53 1 69 32 119 30 41-2 50-25 92-23 38 2 54 28 95 27 53-1 70-48 130-47 48 1 62 30 108 28 38-2 55-26 95-24 37 2 52 25 93 23 59-3 76-49 132-47 44 1 61 29 106 27 43-2 59-30 108-27 52 3 70 35 112 35v172H0z" />
+    <path d="M0 266c92-14 112 17 176 5 48-9 69-39 123-35 47 4 63 29 109 27 45-2 66-35 116-33 49 2 67 31 115 31 56 0 73-45 133-44 50 1 68 31 117 28 46-3 63-37 113-34 48 3 66 34 116 32 52-2 69-38 124-36 47 2 67 31 98 28v155H0z" />
+  </svg>
+
+  <svg class="cloud cloud-near" viewBox="0 0 1440 360" preserveAspectRatio="none">
+    <path d="M0 193c70-1 93-39 153-37 46 1 62 25 107 25 47 0 64-33 113-32 51 1 66 35 115 34 52-1 73-44 132-42 48 2 64 30 111 30 49 0 66-35 116-34 49 1 66 34 116 32 53-2 73-42 128-40 52 2 68 34 119 32 55-2 78-40 130-36v235H0z" />
+    <path d="M0 235c62-8 83 23 137 17 48-5 66-36 116-34 46 2 61 29 109 27 52-2 72-37 126-35 48 2 64 31 112 30 55-1 74-42 130-40 49 2 65 32 113 30 51-2 71-39 125-36 49 3 65 34 114 32 57-2 79-42 141-39 49 3 76 33 117 29v144H0z" />
+  </svg>
+
+  <svg class="airship" viewBox="0 0 280 190">
+    <defs>
+      <linearGradient id="envelope" x1="0" x2="0.9" y1="0" y2="1">
+        <stop offset="0" stop-color="var(--ship-light)" />
+        <stop offset="1" stop-color="var(--ship-dark)" />
+      </linearGradient>
+      <linearGradient id="gondola" x1="0" x2="0" y1="0" y2="1">
+        <stop stop-color="var(--ship-light)" />
+        <stop offset="1" stop-color="var(--ship-dark)" />
+      </linearGradient>
+    </defs>
+    <g class="ship-sway" stroke-linecap="round" stroke-linejoin="round">
+      <path class="envelope" d="M48 55c19-29 54-43 99-42 40 1 72 17 91 46-18 30-51 45-96 45-42 0-75-16-94-49Z" fill="url(#envelope)" />
+      <path class="envelope-seam" d="M61 55c20 20 48 31 82 32 34 0 61-10 81-28M147 14c-13 24-19 48-18 73m37-69c-8 23-11 45-10 66" />
+      <path class="fin" d="m230 55 28-18-9 23 12 15-31-8m-181-13L21 40l8 19-10 14 29-7" />
+      <path class="rigging" d="m80 95 24 38m111-38-24 38M112 101l-5 32m65-31 6 31m-34-30v30" />
+      <path class="gondola" d="M103 132c13 7 60 8 74 0l-5 18c-14 11-49 11-63 0z" fill="url(#gondola)" />
+      <path class="window" d="M119 137v9m17-10v11m17-11v11m17-12v10" />
+      <path class="keel" d="M111 153c15 7 43 7 58 0m-44 4 4 8m24-8-4 8" />
+      <circle class="porthole" cx="139" cy="145" r="2.4" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .sky-overlay {
+    --cloud-back: rgba(222, 240, 248, 0.29);
+    --cloud-front: rgba(248, 252, 255, 0.46);
+    --cloud-edge: rgba(255, 255, 255, 0.32);
+    --ship-light: #e6c892;
+    --ship-dark: #9a705d;
+    --ship-line: rgba(91, 72, 70, 0.8);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cloud {
+    position: absolute;
+    left: -10%;
+    width: 126%;
+    height: 38%;
+    overflow: visible;
+    fill: var(--cloud-back);
+    stroke: var(--cloud-edge);
+    stroke-width: 1.2;
+    mask-image: radial-gradient(ellipse 28% 38% at 22% 33%, #000, transparent),
+      radial-gradient(ellipse 26% 37% at 71% 39%, #000, transparent);
+    transform: translate3d(var(--sky-x, 0px), var(--sky-y, 0px), 0);
+  }
+
+  .cloud-distant {
+    top: 22%;
+    opacity: 0.65;
+  }
+
+  .cloud-near {
+    top: 37%;
+    height: 34%;
+    fill: var(--cloud-front);
+    opacity: 0.62;
+  }
+
+  .airship {
+    position: absolute;
+    z-index: 1;
+    top: 29%;
+    left: 76%;
+    width: clamp(82px, 9vw, 145px);
+    height: auto;
+    overflow: visible;
+    opacity: 0;
+    transform: translate3d(var(--sky-x, 0px), var(--sky-y, 0px), 0);
+  }
+
+  .envelope {
+    stroke: rgba(255, 245, 217, 0.78);
+    stroke-width: 1.4;
+  }
+
+  .envelope-seam,
+  .rigging,
+  .keel {
+    fill: none;
+    stroke: var(--ship-line);
+    stroke-width: 1.3;
+  }
+
+  .envelope-seam {
+    stroke: rgba(255, 241, 204, 0.53);
+    stroke-width: 1;
+  }
+
+  .fin {
+    fill: var(--ship-dark);
+    stroke: rgba(255, 230, 190, 0.65);
+    stroke-width: 1;
+  }
+
+  .gondola {
+    stroke: rgba(255, 231, 192, 0.78);
+    stroke-width: 1;
+  }
+
+  .window {
+    stroke: rgba(255, 236, 194, 0.8);
+    stroke-width: 2.2;
+  }
+
+  .porthole {
+    fill: #f9e2a3;
+    stroke: rgba(85, 66, 57, 0.65);
+    stroke-width: 1;
+  }
+
+  :global(#sky[data-scene="dawn"]) .sky-overlay {
+    --cloud-back: rgba(232, 207, 211, 0.32);
+    --cloud-front: rgba(255, 237, 229, 0.5);
+    --cloud-edge: rgba(255, 232, 224, 0.42);
+    --ship-light: #f0c99e;
+    --ship-dark: #b17a70;
+  }
+
+  :global(#sky[data-scene="day"]) .sky-overlay {
+    --cloud-back: rgba(211, 235, 247, 0.3);
+    --cloud-front: rgba(248, 253, 255, 0.5);
+    --cloud-edge: rgba(255, 255, 255, 0.4);
+    --ship-light: #ead29e;
+    --ship-dark: #977257;
+  }
+
+  :global(#sky[data-scene="dusk"]) .sky-overlay {
+    --cloud-back: rgba(222, 184, 198, 0.29);
+    --cloud-front: rgba(248, 217, 208, 0.43);
+    --cloud-edge: rgba(255, 218, 209, 0.38);
+    --ship-light: #eac18d;
+    --ship-dark: #916576;
+  }
+
+  :global(#sky[data-scene="night"]) .sky-overlay {
+    --cloud-back: rgba(124, 164, 197, 0.2);
+    --cloud-front: rgba(167, 197, 220, 0.27);
+    --cloud-edge: rgba(202, 225, 244, 0.24);
+    --ship-light: #c4c7bf;
+    --ship-dark: #657c9c;
+    --ship-line: rgba(45, 61, 88, 0.9);
+  }
+
+  :global(#sky[data-motion="full"]) .airship {
+    opacity: 0.96;
+    animation: ship-sail 46s ease-in-out infinite alternate paused;
+  }
+
+  :global(#sky[data-motion="light"]) .cloud-near,
+  :global(#sky[data-motion="full"]) .cloud-near {
+    animation: cloud-drift-near 78s ease-in-out infinite alternate paused;
+  }
+
+  :global(#sky[data-motion="light"]) .cloud-distant,
+  :global(#sky[data-motion="full"]) .cloud-distant {
+    animation: cloud-drift-far 122s ease-in-out infinite alternate paused;
+  }
+
+  :global(#sky[data-motion="full"]) .ship-sway {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ship-sway 8s ease-in-out infinite alternate paused;
+  }
+
+  :global(#sky[data-running="true"][data-motion="light"]) .cloud-near,
+  :global(#sky[data-running="true"][data-motion="full"]) .cloud-near,
+  :global(#sky[data-running="true"][data-motion="light"]) .cloud-distant,
+  :global(#sky[data-running="true"][data-motion="full"]) .cloud-distant,
+  :global(#sky[data-running="true"][data-motion="full"]) .ship-sway {
+    animation-play-state: running;
+  }
+
+  :global(#sky[data-running="true"][data-motion="full"]) .airship {
+    animation-play-state: running;
+  }
+
+  :global(#sky[data-motion="full"]) .cloud-near,
+  :global(#sky[data-motion="full"]) .cloud-distant,
+  :global(#sky[data-motion="full"]) .airship {
+    transform: translate3d(var(--sky-x, 0px), var(--sky-y, 0px), 0);
+  }
+
+  @keyframes cloud-drift-far {
+    from { translate: -3% 0; }
+    to { translate: 3% -2px; }
+  }
+
+  @keyframes cloud-drift-near {
+    from { translate: 5% 0; }
+    to { translate: -5% 3px; }
+  }
+
+  @keyframes ship-sway {
+    from { rotate: -1deg; }
+    to { rotate: 1.2deg; }
+  }
+
+  @keyframes ship-sail {
+    from { translate: -24px 0; }
+    to { translate: 14vw 0; }
+  }
+
+  @media (max-width: 1023px) {
+    .cloud-distant { top: 28%; }
+    .cloud-near { top: 44%; height: 30%; }
+    .airship { top: 52%; left: 82%; width: min(76px, 13vw, 13vh); }
+
+    @keyframes ship-sail {
+      from { translate: 0 0; }
+      to { translate: 4vw 0; }
+    }
+  }
+</style>

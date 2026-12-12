@@ -1,5 +1,43 @@
 @tailwind components;
 
+html[data-scene="day"] {
+    --page-bg: #edf4f8;
+    --btn-content: #076780;
+    --primary: #087c95;
+}
+html[data-scene="dawn"] {
+    --page-bg: #f8f1ef;
+    --primary: #984e5b;
+    --btn-content: #864352;
+    --btn-regular-bg: #faece7;
+}
+html.dark[data-scene="dusk"] {
+    --page-bg: #241c32;
+    --card-bg: #372b46;
+    --float-panel-bg: #30243d;
+    --btn-regular-bg: #503850;
+    --btn-content: #ffcfad;
+    --primary: #ffbb91;
+}
+html.dark[data-scene="night"] {
+    --page-bg: #0d2037;
+    --card-bg: #182d47;
+    --float-panel-bg: #152941;
+    --btn-regular-bg: #23425c;
+    --btn-content: #a3e6ff;
+    --primary: #85defb;
+}
+html.dark { color-scheme: dark; }
+#post-container .markdown-content { font-size: var(--reading-size, 17px); }
+#reading-progress-bar svg { display: none; }
+.show-plane #reading-progress-bar[data-active] svg {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 1px;
+    color: var(--primary);
+}
+
 @layer components {
     .card-base {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;

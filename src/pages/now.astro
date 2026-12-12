@@ -1,0 +1,52 @@
+---
+import Space from "@components/personal/Space.astro";
+import { getSortedPostsList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { currentFocus, getMoments } from "@/lib/personal/journal";
+
+const recent = (await getSortedPostsList())
+	.filter(({ data }) => !data.draft)
+	.slice(0, 3);
+const [latest] = await getMoments();
+---
+
+<Space title="近况" subtitle="最近在学什么、做什么，以及刚写下的笔记。">
+    <section class="card-base p-5 md:p-8">
+        <h2>正在关注</h2>
+        {currentFocus.map((item) => (
+            <a href={url(item.href)} class="entry">
+                <span class="badge">{item.label}</span>
+                <span>{item.title}</span>
+                <span aria-hidden="true">↗</span>
+            </a>
+        ))}
+    </section>
+    {latest && <a class="card-base block my-4 p-5 md:px-8" href={url(`/moments/#${latest.slug}`)}>
+        <div class="flex justify-between text-sm text-[var(--btn-content)] font-semibold mb-2">
+            <span>最近的碎碎念</span>
+            <time datetime={latest.data.published.toISOString()}>{formatDateToYYYYMMDD(latest.data.published)}</time>
+        </div>
+        <p class="text-lg">{latest.data.summary}</p>
+    </a>}
+    <section class="card-base mt-4 p-5 md:p-8">
+        <h2>新写的笔记</h2>
+        {recent.map(({slug, data}) => (
+            <a class="entry" href={getPostUrlBySlug(slug)}>
+                <time datetime={data.published.toISOString()}>{formatDateToYYYYMMDD(data.published)}</time>
+                <span>{data.title}</span>
+                <span aria-hidden="true">→</span>
+            </a>
+        ))}
+    </section>
+</Space>
+
+<style>
+    h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: .7rem; }
+    .entry { display: flex; gap: 1rem; align-items: center; min-height: 3.7rem; padding-block: .65rem; }
+    .entry + .entry { border-top: 1px solid var(--line-divider); }
+    .entry span:last-child { margin-left: auto; color: var(--primary); }
+    a:hover { color: var(--btn-content); }
+    .badge { flex: none; padding: .25rem .8rem; border-radius: .75rem; background: var(--btn-regular-bg); color: var(--btn-content); font-size: .9rem; }
+    time { flex: none; font-variant-numeric: tabular-nums; color: var(--space-muted); font-size: .9rem; }
+</style>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duke Chen · 静态概念稿</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#163450;--a:#007b94;--paper:#fff;--pale:#e3f6fa;--muted:#587188;--line:#e6eff5;margin:0;background:#edf4f8;color:var(--ink);font:16px/1.65 "Microsoft YaHei",sans-serif}
+body.night{--ink:#ebf6ff;--a:#85defb;--paper:#182d47;--pale:#23425c;--muted:#b2c6de;--line:#31445c;background:#0d2037}
+header,.wrap{width:min(1160px,92%);margin:auto}
+header,.row,.spread{display:flex;align-items:center;gap:22px}
+header,.spread{justify-content:space-between}
+header{height:68px;position:relative;z-index:3;padding:0 28px;background:var(--paper);border-radius:0 0 20px 20px;box-shadow:0 4px 20px #1534540c;font-size:16px;font-weight:600}
+.logo{color:var(--a);font:bold 22px Georgia;letter-spacing:-.5px}
+nav{word-spacing:24px}
+.tools{font-size:21px;word-spacing:14px}
+.sky{position:absolute;inset:0 0 auto;height:420px;z-index:-1;background:center 52% / cover url(../../../public/images/banner.jpg)}
+.night .sky,.world .sky{background-image:linear-gradient(#0c1b55dd,#2b489ca8 65%,#163456bd),url(../../../public/images/banner.jpg)}
+.sky svg{width:100%;height:100%}
+.night .sky circle{transform:translate(120px,-12px)}
+.world .sky circle{transform:translate(-120px,-188px)}
+.hero{height:300px;text-align:center;color:white;padding-top:50px;text-shadow:0 2px 13px #173f68aa}
+h1,h2,h3,p{margin:0}
+.hero h1{font: bold 64px/1.2 Georgia;letter-spacing:-2px}
+.hero p{margin:8px auto 20px;font-size:18px;letter-spacing:3px}
+.pill,em{background:var(--paper);color:var(--a);padding:11px 21px;display:inline-block;border-radius:30px;font-weight:bold;text-shadow:none}
+.pill+.pill{margin-left:12px}
+.primary{background:#066b8b;color:white}
+.grid{display:grid;grid-template-columns:248px 1fr;gap:22px;position:relative}
+.box{background:var(--paper);border-radius:20px;padding:24px 28px;box-shadow:0 5px 18px #15497806}
+.profile{text-align:center}
+.profile img{width:140px;height:140px;object-fit:contain;border-radius:40%}
+small,.muted{color:var(--muted);font-size:15px}
+.accent,strong{color:var(--a)}
+hr{border:none;border-top:1px solid var(--line);margin:19px 0}
+.shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shortcut{display:flex;align-items:center;gap:16px;padding:22px;font-size:20px;font-weight:700}
+.shortcut svg{width:72px;height:64px}
+.shortcut small{display:block;font-weight:400}
+.section{margin:23px 0 13px}
+.posts h2{font-size:26px}
+.posts p{margin:9px 0 12px}
+em{background:var(--pale);font-size:14px;padding:4px 11px;font-style:normal;margin-right:8px}
+.posts{padding:23px 30px}
+.mono{font:bold 14px/1.5 Consolas,monospace;letter-spacing:2px;color:var(--a)}
+.article .sky{height:175px}
+.article .wrap{margin-top:60px;display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:start}
+article.box{padding:36px 54px}
+article p{font:18px/1.95 "Microsoft YaHei";margin:13px 0 26px}
+article h1{font: bold 48px Georgia}
+article h2{margin-top:26px}
+aside p{line-height:2.4}
+.progress{height:4px;background:#23bdd5;position:absolute;top:0;left:0;width:32%;z-index:5}
+.inner{padding-top:42px}
+.inner h1{font-size:40px;letter-spacing:-1px}
+.feature{margin:26px auto;display:grid;grid-template-columns:1fr 1.2fr;align-items:center;background:linear-gradient(108deg,#123656,#215d89);color:white;border-radius:26px;padding:40px 55px;overflow:hidden}
+.feature h2{font-size:40px;margin:10px 0}
+.feature p{color:#d3eefc;margin-bottom:25px}
+.feature svg{width:100%}
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.games svg{display:block;margin:auto;height:120px;width:180px}
+.labgrid{display:grid;grid-template-columns:1fr 320px;gap:22px;margin:24px 0}
+.canvas{background:#142d49;border-radius:20px;padding:22px 30px;color:#bad7f3}
+.canvas svg{width:100%;display:block}
+.labgrid aside{line-height:2.2}
+.labgrid hr{margin:14px 0}
+.world .sky{height:100vh;background-position:center}
+.world .wrap{text-align:center;color:#fff}
+.world h1{font: bold 48px Georgia;margin:35px 0 0}
+.map{position:relative;height:640px}
+.map>svg{width:100%;height:100%}
+.island{position:absolute;transform:translate(-50%,-50%);width:180px;filter:drop-shadow(0 10px 12px #10224766)}
+.island svg{display:block;width:100%}
+.island b{display:inline-block;padding:5px 17px;border-radius:20px;background:#102d50dd}
+.phone{width:390px}
+.phone header{height:55px;padding:0 16px}
+.phone .logo{font-size:19px}
+.phone .sky{height:290px;background-size:130% 100%}
+.phone .hero{height:208px;padding-top:42px}
+.phone .hero h1{font-size:34px;letter-spacing:-1px}
+.phone .hero p{font-size:13px;margin:5px auto 15px}
+.phone .pill{font-size:13px;padding:7px 15px}
+.phone .grid{display:block}
+.phone .shortcuts{gap:7px}
+.phone .shortcut{display:block;text-align:center;font-size:14px;border-radius:15px;padding:10px}
+.phone .shortcut svg{display:block;width:45px;height:39px;margin:auto}
+.phone .shortcut small,.phone .profile,.phone .posts b{display:none}
+.phone .section{margin:16px 0 8px}
+.phone .section h2,.phone .posts h2{font-size:20px}
+.phone .posts{padding:18px}
+.phone .posts p,.phone small,.phone em{font-size:13px}
+.phone .posts .spread{gap:5px}
+</style>
+<body><main></main>
+<script>
+const svg=(width,height,body)=>`<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`
+const repeat=(count,draw)=>Array.from({length:count},(_,index)=>draw(index)).join('')
+const stars=svg(1440,420,repeat(110,index=>`<path transform="translate(${index*263%1440} ${index*157%420}) scale(${index%7===0?1:.32})" fill="#fffad9" d="M0 -6L1 -1L5 0L1 1L0 6L-1 1L-5 0L-1 -1Z"/>`)+
+'<circle cx="1110" cy="150" r="34" fill="#fff4c2"/><circle cx="1110" cy="150" r="44" fill="#fff4c2" opacity=".15"/><path d="M180 191l140 -64 -126 62" fill="#fff" opacity=".8"/>')
+const colors=['#2ba9bd','#faad58','#8998e7','#66c998','#ef8797']
+const tower=(count=4)=>`<rect x="5" y="106" width="150" height="9" rx="4" fill="#7595c1"/><rect x="76" y="12" width="8" height="96" rx="4" fill="#abd9ec"/>${repeat(count,index=>`<rect x="${15+index*14}" y="${84-index*22}" width="${130-index*28}" height="21" rx="8" fill="${colors[index]}"/>`)}`
+const icons=[
+svg(100,90,'<path d="M15 68L45 12L90 62Z" fill="#c4edfa" stroke="#3282b2" stroke-width="4"/><path d="M16 68L51 44L89 62M51 44L45 12" stroke="#3282b2" stroke-width="3" fill="none"/><g fill="#13a9ba"><circle cx="16" cy="68" r="8"/><circle cx="45" cy="12" r="8"/><circle cx="89" cy="62" r="8"/></g>'),
+svg(160,130,tower()),
+svg(100,90,'<path d="M5 22Q5 16 12 16H41L52 28H90V70H5Z" fill="#667ad9"/><path d="M5 74L16 35H98L87 74Z" fill="#acbaff"/><path d="M42 53H70" stroke="white" stroke-width="5"/>')]
+const profile=`<aside class="box profile"><img src="../../../src/assets/images/avatar.png" alt="DukeChen"><h2>DukeChen</h2><small>计算机专业学生<br>C++ · 算法 · 图形学 · Godot</small><hr><strong>GitHub　 Bilibili</strong><hr><div class="mono">NOW / 正在学习</div><p>GAMES101</p><small>光线追踪与几何表示</small></aside>`
+const home=`<div class="hero"><h1>Duke’s Floating World</h1><p>计算机学习笔记与项目记录</p><span class="pill primary">阅读文章 ↓</span><span class="pill">✦　探索世界</span></div>
+<div class="wrap grid">${profile}<div><div class="shortcuts">${['实验室','游乐场','作品集'].map((name,index)=>`<div class="box shortcut">${icons[index]}<div>${name}<small>${['把算法画出来','来一局汉诺塔','项目与开发记录'][index]}</small></div></div>`).join('')}</div>
+<div class="spread section"><h2>最新文章</h2><small>随机阅读　↝　　 全部归档 →</small></div>
+<div class="box posts">${['RayTracing','Geometry','Shading'].map((title,index)=>`${index?'<hr>':''}<div class="spread"><h2>${title}　</h2><small>计算机图形学　<b>↗</b></small></div>
+<p>${['从光线投射到反射与折射，整理 GAMES101 第十三、十四讲的笔记。','从贝塞尔曲线到三角网格，梳理几何表示的几种方式。','从光照模型理解着色。'][index]}</p><em>GAMES101</em><em>${['Ray Casting','Bézier','Blinn-Phong'][index]}</em>`).join('')}</div></div></div>`
+const article=`<div class="progress"></div><div class="wrap"><article class="box"><strong>笔记　/　计算机图形学</strong><h1>RayTracing</h1><small>2026.12.10　 ·　 4,879 字　 ·　 24 分钟</small><hr><p>此为 GAMES101 系列课程第十三、十四讲的笔记，主要记录有关 RayTracing 的知识。</p><h2>Ray Casting</h2><p>从相机出发，穿过成像平面上的像素，找到光线与场景中物体最近的交点。</p>
+${svg(750,160,'<rect width="750" height="160" rx="16" fill="#eff8fa"/><circle cx="472" cy="88" r="57" fill="#b7e3ec"/><path d="M210 20V140M72 117L416 77L637 28" stroke="#127d96" stroke-width="3" fill="none"/><circle cx="416" cy="77" r="6" fill="#0a8eac"/><circle cx="637" cy="28" r="13" fill="#ffb745"/><path d="M49 105H71V129H49Z" fill="#31537a"/><text x="95" y="96">相机</text><text x="227" y="46">成像平面</text><text x="659" y="36">光源</text>')}
+<h2>Whitted-Style Ray Tracing</h2><p>除了直接光照，我们还需要考虑反射和折射现象。</p></article><aside class="box"><h3>文章目录</h3><hr><p><strong>01　Ray Casting</strong><br>02　Whitted-Style<br>03　Ray Equation<br>04　AABB</p><hr><strong>进入光线追踪实验 ↗</strong></aside></div>`
+const games=[svg(160,130,tower()),svg(160,130,repeat(4,index=>`<rect x="${24+index%2*58}" y="${8+Math.floor(index/2)*58}" width="54" height="54" rx="8" fill="${colors[index]}"/><text x="${51+index%2*58}" y="${42+Math.floor(index/2)*58}" fill="#123354" font-weight="bold" text-anchor="middle">${2**(index+1)}</text>`)),svg(160,130,'<path d="M30 30H95V68H55V104H134" fill="none" stroke="#48c49b" stroke-width="21" stroke-linejoin="round"/><circle cx="117" cy="46" r="10" fill="#ff916a"/>'),svg(160,130,repeat(9,index=>`<rect x="${25+index%3*38}" y="${10+Math.floor(index/3)*38}" width="35" height="35" rx="6" fill="${index===4?'#efa477':'#b8dcf2'}"/>`)+'<path d="M78 76V54L92 61L78 66" fill="#164973" stroke="#164973" stroke-width="2"/>')]
+const play=`<div class="wrap inner"><div class="mono">PLAYGROUND　/　04</div><div class="spread"><h1>游乐场</h1><strong>每日挑战　　　我的成就　↗</strong></div><div class="feature"><div><em>今日挑战　·　递归</em><h2>汉诺塔</h2><p>4 个圆盘，3 根柱子。<br>你能用 15 步把整座塔搬到右边吗？</p><span class="pill">▶　开始挑战</span>　　 原理笔记 ↗</div>${svg(560,240,'<ellipse cx="280" cy="204" rx="268" ry="22" fill="#112e52"/>'+repeat(3,index=>`<g transform="translate(${index*178+22} 44) scale(1 1.4)">${tower(index?0:4)}</g>`))}</div><h2 class="section">全部游戏</h2><div class="games">${games.map((game,index)=>`<div class="box">${game}<hr><div class="spread"><h3>${['汉诺塔','2048','贪吃蛇','扫雷'][index]}</h3><strong>↗</strong></div></div>`).join('')}</div></div>`
+const samples=repeat(18*9,index=>{
+ const column=index%18
+ const row=Math.floor(index/18)
+ const px=column*40+20
+ const py=row*40+20
+ return `<rect x="${column*40}" y="${row*40}" width="40" height="40" stroke="#36516d" fill="${py>=320-(px-100)*.875&&py>=40+(px-420)*1.2&&py<=320?'#289eb5':'none'}"/><circle cx="${px}" cy="${py}" r="2.5" fill="#c3f5fc"/>`
+})
+const lab=`<div class="wrap inner"><div class="mono">LAB　 /　G03　 /　计算机图形学</div><div class="spread"><h1>三角形光栅化</h1><strong>Rasterization 笔记 ↗</strong></div><div class="labgrid"><div class="canvas"><div class="spread">像素覆盖　 /　 18 × 9 <span>⛶　全屏</span></div><br>${svg(720,360,samples+'<path d="M100 320L420 40L653.33 320Z" fill="none" stroke="#ffcb72" stroke-width="3"/><g fill="#ffcb72"><circle cx="100" cy="320" r="9"/><circle cx="420" cy="40" r="9"/><circle cx="653.33" cy="320" r="9"/></g>')}<div class="spread"><span>●　采样点</span><span>拖动橙色顶点改变三角形</span></div></div><aside class="box"><h2>实验参数</h2><hr>采样倍数<br><em>1 ×</em>　2 ×　　4 ×　　8 ×<hr>像素网格　　<strong>18 × 9</strong><hr><strong>☑</strong>　显示网格<br><strong>☑</strong>　显示采样点<br>□　显示重心坐标<hr><span class="pill primary">重置顶点</span>　随机</aside></div><div class="box"><strong>原理说明</strong>　　 数学公式　　 代码实现<hr>每个像素只在中心采样一次。中心落在三角形内，整个像素就会被填色。沿斜边观察，可以看到台阶状的锯齿。</div></div>`
+const island=(index)=>svg(180,144,`<path fill="#384976" d="M10 78L37 112L55 103L82 144L107 111L124 126L166 75Z"/><path fill="#6476a2" d="M10 78L37 112L39 80L82 144L74 88L124 126L131 77Z"/><path fill="#81d2bd" d="M10 78L50 57L138 59L166 75L113 94L54 92Z"/><path fill="#bdf3d3" d="M10 78L50 57L92 58L60 84Z"/><g fill="#fff3d3">${repeat(3,count=>`<rect x="${51+count*24}" y="${47-(count===1?16:0)}" width="22" height="${count===1?44:28}"/><path d="M${48+count*24} ${47-(count===1?16:0)}l14 -17 14 17Z" fill="${colors[index%5]}"/><path d="M${59+count*24} 72v-13h6v13" fill="#6074a5"/>`)}</g><path d="M29 74L37 50L45 74M122 74L135 38L146 74" fill="#31878a"/>`)
+const world=`<div class="wrap"><h1>Floating World</h1><p>选择一座岛屿，开启探索</p><div class="map">${svg(1160,640,'<path d="M174 134L580 282L951 115M116 384L580 282L1020 371M360 506L580 282L754 493L975 553" stroke="#fff" opacity=".85" stroke-width="2.5" stroke-dasharray="6 9" fill="none"/>')}${[['知识之岛',15,21],['观星台',82,18],['游乐岛',10,60],['实验岛',88,58],['生活岛',31,79],['工坊',65,77],['主岛 · Duke',50,44]].map(([name,left,top],index)=>`<div class="island" style="left:${left}%;top:${top}%;width:${index===6?275:170}px">${island(index)}<b>${name}</b></div>`).join('')}<div class="island" style="left:84%;top:87%"><b>？　神秘岛</b></div></div></div>`
+function render(){
+ const key=location.hash.slice(1)||'day'
+ document.body.className=key
+ document.querySelector('main').innerHTML=`<header><span class="logo">✧ DukeChen’s Blog</span>${key==='phone'?'<span class="tools">☼　☰</span>':'<nav>首页 文章 实验室 游乐场 作品集 生活 关于</nav><span class="tools">⌕　⚙　☾</span>'}</header>${['play','lab'].includes(key)?'':`<div class="sky">${['night','world'].includes(key)?stars:''}</div>`}${({article,play,lab,world})[key]||home}`
+}
+window.onhashchange=render
+render()
+</script></body></html>

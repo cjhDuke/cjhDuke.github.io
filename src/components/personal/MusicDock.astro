@@ -1,0 +1,84 @@
+<aside data-music-dock hidden aria-label="音乐播放器">
+	<div class="music-dock__main">
+		<div class="music-dock__disc" data-track-cover role="img" aria-label="默认唱片封面">
+			<span aria-hidden="true">♫</span>
+		</div>
+		<div class="music-dock__details">
+			<strong data-track-title>尚未选择歌曲</strong>
+			<span data-track-artist>添加本机音频开始播放</span>
+			<div class="music-dock__timeline">
+				<time data-position>0:00</time>
+				<input data-progress type="range" min="0" max="0" value="0" step="0.1" aria-label="播放进度" />
+				<time data-duration>0:00</time>
+			</div>
+		</div>
+		<span class="music-dock__status" data-player-status role="status" aria-live="polite"></span>
+		<div class="music-dock__controls">
+			<button type="button" data-action="previous" aria-label="上一首">上一首</button>
+			<button type="button" data-action="toggle"><span data-play-label>播放</span></button>
+			<button type="button" data-action="next" aria-label="下一首">下一首</button>
+		</div>
+		<label class="music-dock__volume">音量<input data-volume type="range" min="0" max="1" value="0.8" step="0.01" aria-label="音量" /></label>
+		<button type="button" data-action="minimize" aria-label="收起播放器">收起</button>
+		<button type="button" data-action="clear" aria-label="清空播放列表">清空</button>
+	</div>
+	<div class="music-dock__mini">
+		<span data-track-title>歌曲</span>
+		<button type="button" data-action="toggle"><span data-play-label>播放</span></button>
+		<button type="button" data-action="minimize" aria-label="展开播放器">展开</button>
+	</div>
+</aside>
+
+<script>
+	import "../../lib/personal/music";
+</script>
+
+<style>
+	[data-music-dock] {
+		--dock-bg: color-mix(in srgb, var(--card-bg, #fff) 94%, transparent);
+		position: fixed;
+		z-index: 80;
+		right: max(1rem, env(safe-area-inset-right));
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		width: min(38rem, calc(100vw - 2rem));
+		border: 1px solid color-mix(in srgb, var(--primary, #7272d8) 24%, transparent);
+		border-radius: 1.2rem;
+		background: var(--dock-bg);
+		color: var(--btn-content, #252530);
+		box-shadow: 0 1rem 3rem #0002;
+		backdrop-filter: blur(18px);
+		font: inherit;
+	}
+	[data-music-dock][hidden] { display: none; }
+	.music-dock__main, .music-dock__mini { display: flex; align-items: center; gap: .8rem; padding: .85rem; }
+	.music-dock__disc { display: grid; flex: 0 0 3.4rem; aspect-ratio: 1; place-items: center; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, #f8f5e9 0 11%, #362f45 12% 20%, #b9a6ce 21% 28%, #43394f 29% 42%, #d3c5dc 43% 48%, #655671 49%); background-size: cover; background-position: center; color: #554a61; font-size: 1.35rem; }
+	.music-dock__details { min-width: 0; flex: 1; display: grid; gap: .15rem; }
+	.music-dock__status { max-width: 13rem; color: var(--primary, #7272d8); font-size: .72rem; }
+	.music-dock__details strong, .music-dock__details > span, .music-dock__mini > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.music-dock__details > span { opacity: .68; font-size: .82rem; }
+	.music-dock__timeline { display: flex; align-items: center; gap: .4rem; font-size: .7rem; }
+	.music-dock__timeline input { min-width: 3rem; width: 100%; accent-color: var(--primary, #7272d8); }
+	.music-dock__controls { display: flex; align-items: center; gap: .3rem; }
+	[data-music-dock] button { border: 0; border-radius: .7rem; padding: .45rem .55rem; color: inherit; background: color-mix(in srgb, var(--primary, #7272d8) 10%, transparent); cursor: pointer; font: inherit; font-size: .76rem; }
+	[data-music-dock] button:hover { background: color-mix(in srgb, var(--primary, #7272d8) 20%, transparent); }
+	[data-music-dock] button:focus-visible, [data-music-dock] input:focus-visible { outline: 2px solid var(--primary, #7272d8); outline-offset: 2px; }
+	.music-dock__volume { display: grid; gap: .2rem; font-size: .7rem; }
+	.music-dock__volume input { width: 4rem; accent-color: var(--primary, #7272d8); }
+	.music-dock__mini { display: none; }
+	.is-minimized .music-dock__main { display: none; }
+	.is-minimized .music-dock__mini { display: flex; }
+	.music-dock__mini > span { flex: 1; }
+	@media (max-width: 640px) {
+		[data-music-dock] { right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); width: calc(100vw - 1.2rem); }
+		.music-dock__main { flex-wrap: wrap; gap: .55rem; padding: .7rem; }
+		.music-dock__disc { flex-basis: 2.8rem; }
+		.music-dock__details { width: calc(100% - 3.5rem); flex: 1; }
+		.music-dock__controls { margin-left: auto; }
+		.music-dock__volume { display: none; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.music-dock__disc { animation: record-spin 8s linear infinite; animation-play-state: paused; }
+		[data-music-dock].is-playing .music-dock__disc { animation-play-state: running; }
+	}
+	@keyframes record-spin { to { transform: rotate(360deg); } }
+</style>

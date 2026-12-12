@@ -1,0 +1,154 @@
+---
+import Clouds from "./Clouds.astro";
+---
+
+<duke-sky id="sky" aria-hidden="true">
+    <div class="atmosphere"></div>
+    <div class="orb"></div>
+    <div class="stars"></div>
+    <Clouds />
+    <div class="outpost">
+        <svg viewBox="0 0 220 186" fill="none" stroke-linejoin="round">
+            <defs>
+                <linearGradient id="rock" x2="0" y2="1">
+                    <stop stop-color="#5f759c"/><stop offset="1" stop-color="#badcf4"/>
+                </linearGradient>
+                <linearGradient id="fall" x2="0" y2="1">
+                    <stop stop-color="#f0ffff"/><stop offset="1" stop-color="#93e1ff" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <g stroke="#536f8a" stroke-width="1.4">
+                <path fill="url(#rock)" d="M16 90L36 121 52 117 72 148 83 132 106 158 122 128 148 144 163 114 179 118 202 85Z"/>
+                <path fill="#99aec3" d="M16 90L36 121 42 98 72 148 65 97 106 158 100 103 122 128 142 96 148 144 163 114 174 92Z"/>
+                <path fill="#f0dabc" d="M138 99L148 144 154 98M173 96L179 118 202 85"/>
+                <path fill="#a3cf77" d="M16 90L47 78 71 80 90 72 166 71 202 85 182 97 133 103 114 100 83 106 43 99Z"/>
+                <path fill="#edf7ae" stroke="none" d="M20 90L62 84 121 90 160 78 197 85 152 93 119 95 82 102Z"/>
+                <path fill="#81c4d7" d="M49 75L55 50 62 76M61 78L70 43 79 79M157 77L165 49 174 78M176 82L183 64 190 84"/>
+                <path fill="#ecf1ed" d="M78 85V58L101 51 126 60V86L99 91Z"/>
+                <path fill="#7597bd" d="M72 59L96 42 106 43 132 59Z"/>
+                <path fill="#9bb3c9" d="M78 59L98 60V91L78 85Z"/>
+                <path fill="#fff8dd" d="M113 85L118 36H146L152 84 132 89Z"/>
+                <path fill="#aac2d4" d="M113 85L118 36H129L130 89Z"/>
+                <path fill="#c4d6d9" d="M111 41V36H153V41Z"/>
+                <path fill="#77b4cc" d="M114 36Q114 13 132 13Q150 13 150 36Z"/>
+                <path d="M133 14V2M132 13Q118 22 124 36M132 13Q143 21 141 36"/>
+                <path fill="#f4b261" d="M133 2L151 7 133 10Z"/>
+                <path fill="var(--lamp)" d="M135 61V48Q139 41 143 48V61ZM137 86V74Q141 67 145 74V85ZM103 75V65H109V75ZM84 74V65H89V74Z"/>
+            </g>
+            <path fill="url(#fall)" d="M84 102L97 101 101 185H80Z"/>
+            <path stroke="#fff" d="M87 105V143M93 112V157" opacity=".55"/>
+            <path fill="#7b9db4" d="M22 121L33 125 30 139ZM172 131L186 128 178 141ZM12 105L17 111 8 113Z"/>
+        </svg>
+    </div>
+    <canvas></canvas>
+</duke-sky>
+
+<script>
+import { mountSky } from "../../lib/sky/runtime";
+
+class DukeSky extends HTMLElement {
+    private dispose?: () => void;
+
+    connectedCallback() {
+        const canvas = this.querySelector("canvas");
+        if (canvas && !this.dispose) this.dispose = mountSky(this, canvas);
+    }
+
+    disconnectedCallback() {
+        this.dispose?.();
+        this.dispose = undefined;
+    }
+}
+if (!customElements.get("duke-sky")) customElements.define("duke-sky", DukeSky);
+</script>
+
+<style>
+    #sky, .atmosphere, .stars, canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    #sky {
+        --lamp: #547695;
+        --light: #ffecd1;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    #sky:not([data-scene]) { visibility: hidden; }
+    .atmosphere { background: var(--palette); }
+    [data-scene="dawn"] {
+        --palette: radial-gradient(ellipse at 32% 52%, #fff8bf88, transparent 35%),
+            linear-gradient(#675d9a9c, #ffb6bfaa 45%, #ffe2be91 67%, #f4baac45);
+        --light: #fff7cf;
+    }
+    [data-scene="dusk"] {
+        --palette: radial-gradient(ellipse at 32% 53%, #ffcb66d9, transparent 37%),
+            linear-gradient(#291f60d9, #994976bf 34%, #ff8958c7 61%, #63307985);
+        --lamp: #ffe59b;
+        --light: #ffdc8c;
+    }
+    [data-scene="night"] {
+        --palette: radial-gradient(ellipse at 32% 38%, #6075b870, transparent 29%),
+            linear-gradient(#080f37f5, #132754e0 44%, #263d79c7 74%, #121f4de6);
+        --lamp: #fff3a2;
+        --light: #fff5cd;
+    }
+    .orb {
+        position: absolute;
+        top: 46%;
+        left: 32%;
+        width: clamp(32px, 5vw, 85px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--light);
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 0 9px #fff5cb21, 0 0 42px 10px var(--light);
+    }
+    [data-scene="day"] .orb { display: none; }
+    [data-scene="night"] .orb {
+        top: 39%;
+        width: clamp(28px, 3.5vw, 64px);
+        background: radial-gradient(circle at 70% 36%, #e5dec0 7%, transparent 8%),
+            radial-gradient(circle at 60% 24%, #eee6cb 5%, transparent 6%), var(--light);
+        box-shadow: 0 0 0 8px #fff9db13, 0 0 45px 5px #dbeaff70;
+    }
+    [data-scene="night"] .stars {
+        background-image: radial-gradient(circle at 20% 20%, #fff 1px, transparent 1.4px),
+            radial-gradient(circle at 75% 75%, #adf0ff 1px, transparent 1.4px),
+            radial-gradient(circle at 60% 40%, #fff 0.7px, transparent 1px);
+        background-size: 207px 193px, 157px 269px, 111px 131px;
+        mask-image: linear-gradient(#000, #0007 45%, transparent 78%);
+    }
+    .outpost {
+        position: absolute;
+        width: clamp(90px, 11vw, 198px);
+        top: 44%;
+        left: 42%;
+        transform: translate(calc(-1 * var(--sky-x, 0px)), calc(-1 * var(--sky-y, 0px)));
+    }
+    [data-scene="night"] .outpost { filter: brightness(.74) saturate(.88); }
+    [data-scene="dusk"] .outpost { filter: sepia(.35); }
+    [data-motion="full"] .outpost svg { animation: hover-island 4s ease-in-out infinite alternate paused; }
+    [data-running="true"] .outpost svg { animation-play-state: running; }
+    @keyframes hover-island { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+    :global(.sky-spark) { position: absolute; color: white; font-size: 32px; text-shadow: 0 0 6px #ffcd58; }
+    :global(body:has(#discover)) .orb { left: 20%; top: 35%; }
+    :global(body:has(#discover)) .outpost { left: 29%; top: 53%; width: min(8vw, 13vh); }
+    :global(body:has(#discover)) .atmosphere::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 42% 65% at 50% 48%, #153c6c55, transparent);
+    }
+    @media(max-width: 1023px) {
+        .orb, [data-scene="night"] .orb { top: 45%; left: 21%; }
+        .outpost { top: 48%; left: 35%; width: min(22vw, 15vh); }
+        :global(body:has(#discover)) .outpost { left: 3%; top: 56%; width: 13vw; }
+        :global(body:has(#discover)) .orb { left: 10%; top: 33%; width: 5vw; }
+    }
+    @media(prefers-reduced-motion: reduce) {
+        :global(#banner), :global(#banner-wrapper) { transition: none !important; }
+    }
+</style>

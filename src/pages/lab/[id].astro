@@ -1,0 +1,42 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { notes } from "@/experiments/notes";
+import { experiments } from "@/experiments/registry";
+import "@/styles/lab.css";
+
+export function getStaticPaths() {
+	return experiments.map(({ id, title, post, question }) => ({
+		params: { id },
+		props: { title, post, question },
+	}));
+}
+const { title, post, question } = Astro.props;
+const { id } = Astro.params;
+const note = notes[id];
+const topics = [
+	["idea", "原理说明"],
+	["formula", "数学公式"],
+	["code", "代码实现"],
+];
+---
+<MainGridLayout title={title} description={question}>
+    <experiment-host data-experiment={id} class="lab card-base" data-pagefind-body>
+        <header class="lab-heading">
+            <nav><a href={url("/lab/")}>← 实验室</a><a href={getPostUrlBySlug(post)}>阅读笔记 ↗</a></nav>
+            <div><h1>{title}</h1><button type="button" data-expand aria-pressed="false">全屏</button></div>
+            <p>{question}</p>
+        </header>
+        <div class="lab-work" data-pagefind-ignore>
+            <div class="lab-stage">正在加载实验…</div>
+            <div class="lab-controls"></div>
+        </div>
+        <section class="lab-notes">
+            <div role="group" aria-label="实验讲解">{topics.map(([key,label])=>
+                <button type="button" data-topic={key} aria-pressed={key==="idea"}>{label}</button>)}</div>
+            <p data-panel="idea">{note.idea}</p>
+            <p data-panel="formula" hidden>{note.formula}</p>
+            <pre data-panel="code" hidden><code>{note.code}</code></pre>
+        </section>
+    </experiment-host>
+</MainGridLayout>

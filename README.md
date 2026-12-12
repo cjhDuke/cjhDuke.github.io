@@ -1,4 +1,25 @@
-# 🍥Fuwari  
+# cjhDuke 的个人博客
+
+[访问博客](https://cjhduke.github.io/) · [图形学实验室](https://cjhduke.github.io/lab/) · [游乐场](https://cjhduke.github.io/play/) · [知识图谱](https://cjhduke.github.io/graph/)
+
+基于 Astro 和 Fuwari 搭建，使用 GitHub Pages 发布。除了课程笔记，还可以在实验室动手调节图形学参数，从图谱探索相关文章，或在首页和云狐「云团」互动。
+
+## 更新记录
+
+### 0.1.0 · 2026-12-12
+
+- 四种天空场景与明暗主题联动，支持手动选择和减少动效。
+- 首页接入作品集、近况、碎碎念、相册、音乐和友链。公开曲目由站长配置，访客选取的本地音频仅在浏览器播放。
+- 新增小游戏、每日挑战、图形学实验、知识图谱和站点统计。
+- 新增云狐、彩蛋手册和站内终端。按反引号键打开终端，输入 `help` 查看命令。游戏成绩与彩蛋进度保存在当前浏览器。
+
+## 本地开发
+
+使用 Node.js 22 和 pnpm，依次运行 `pnpm install --frozen-lockfile`、`pnpm dev`。运行 `pnpm build` 生成静态页面及 Pagefind 索引，再用 `pnpm preview` 预览。
+
+参阅[项目维护索引](docs/ai/INDEX.md)及[相册、音乐与动态配置](docs/ai/PERSONAL_SPACE.md)。下方保留上游主题说明与示例。
+
+## 🍥 Fuwari
 ![Node.js >= 20](https://img.shields.io/badge/node.js-%3E%3D20-brightgreen) 
 ![pnpm >= 9](https://img.shields.io/badge/pnpm-%3E%3D9-blue) 
 [![DeepWiki](https://img.shields.io/badge/DeepWiki-saicaca%2Ffuwari-blue.svg?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAyCAYAAAAnWDnqAAAAAXNSR0IArs4c6QAAA05JREFUaEPtmUtyEzEQhtWTQyQLHNak2AB7ZnyXZMEjXMGeK/AIi+QuHrMnbChYY7MIh8g01fJoopFb0uhhEqqcbWTp06/uv1saEDv4O3n3dV60RfP947Mm9/SQc0ICFQgzfc4CYZoTPAswgSJCCUJUnAAoRHOAUOcATwbmVLWdGoH//PB8mnKqScAhsD0kYP3j/Yt5LPQe2KvcXmGvRHcDnpxfL2zOYJ1mFwrryWTz0advv1Ut4CJgf5uhDuDj5eUcAUoahrdY/56ebRWeraTjMt/00Sh3UDtjgHtQNHwcRGOC98BJEAEymycmYcWwOprTgcB6VZ5JK5TAJ+fXGLBm3FDAmn6oPPjR4rKCAoJCal2eAiQp2x0vxTPB3ALO2CRkwmDy5WohzBDwSEFKRwPbknEggCPB/imwrycgxX2NzoMCHhPkDwqYMr9tRcP5qNrMZHkVnOjRMWwLCcr8ohBVb1OMjxLwGCvjTikrsBOiA6fNyCrm8V1rP93iVPpwaE+gO0SsWmPiXB+jikdf6SizrT5qKasx5j8ABbHpFTx+vFXp9EnYQmLx02h1QTTrl6eDqxLnGjporxl3NL3agEvXdT0WmEost648sQOYAeJS9Q7bfUVoMGnjo4AZdUMQku50McDcMWcBPvr0SzbTAFDfvJqwLzgxwATnCgnp4wDl6Aa+Ax283gghmj+vj7feE2KBBRMW3FzOpLOADl0Isb5587h/U4gGvkt5v60Z1VLG8BhYjbzRwyQZemwAd6cCR5/XFWLYZRIMpX39AR0tjaGGiGzLVyhse5C9RKC6ai42ppWPKiBagOvaYk8lO7DajerabOZP46Lby5wKjw1HCRx7p9sVMOWGzb/vA1hwiWc6jm3MvQDTogQkiqIhJV0nBQBTU+3okKCFDy9WwferkHjtxib7t3xIUQtHxnIwtx4mpg26/HfwVNVDb4oI9RHmx5WGelRVlrtiw43zboCLaxv46AZeB3IlTkwouebTr1y2NjSpHz68WNFjHvupy3q8TFn3Hos2IAk4Ju5dCo8B3wP7VPr/FGaKiG+T+v+TQqIrOqMTL1VdWV1DdmcbO8KXBz6esmYWYKPwDL5b5FA1a0hwapHiom0r/cKaoqr+27/XcrS5UwSMbQAAAABJRU5ErkJggg==)](https://deepwiki.com/saicaca/fuwari)

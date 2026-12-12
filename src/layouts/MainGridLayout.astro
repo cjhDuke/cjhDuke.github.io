@@ -1,7 +1,12 @@
 ---
 import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
+import Hero from "@components/home/Hero.astro";
+import IslandCompanion from "@components/island/IslandCompanion.astro";
 import Navbar from "@components/Navbar.astro";
+import MusicDock from "@components/personal/MusicDock.astro";
+import SpaceInteractions from "@components/personal/SpaceInteractions.astro";
+import Sky from "@components/sky/Sky.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
@@ -46,9 +51,10 @@ const mainPanelTop = siteConfig.banner.enable
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
-    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
+    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 z-10 transition-all">
         <Navbar></Navbar>
     </div>
+    {siteConfig.banner.enable && <Hero />}
 </div>
 
 <!-- Banner -->
@@ -56,6 +62,7 @@ const mainPanelTop = siteConfig.banner.enable
     <ImageWrapper id="banner" alt="Banner image of the blog" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
     >
+        <Sky />
     </ImageWrapper>
 </div>}
 
@@ -122,4 +129,12 @@ const mainPanelTop = siteConfig.banner.enable
         {!siteConfig.toc.enable && <div id="toc"></div>}
     </div>
 </div>
+<MusicDock />
+<IslandCompanion />
+<SpaceInteractions />
+<script>
+    import "@/games/host";
+    import "@/experiments/host";
+    import "@/lib/insights/host";
+</script>
 </Layout>

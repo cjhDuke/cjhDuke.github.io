@@ -1,0 +1,14 @@
+.hanoi { text-align:center; }
+.hanoi-controls {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-weight:600}
+.hanoi-controls :is(select,button){padding:.55rem .7rem;border-radius:.7rem;background:var(--btn-regular-bg);color:var(--btn-content);cursor:pointer}
+.hanoi p,.hanoi details {font-size:.9rem;line-height:1.8;margin:1.25rem auto;max-width:38rem}
+.hanoi details {text-align:left}
+.hanoi summary {cursor:pointer;font-weight:600}
+.hanoi .towers{display:flex;gap:2%;padding:1rem 0;margin-bottom:1rem;border-radius:1rem;background:linear-gradient(transparent,#60bfee22)}
+.hanoi .towers button {width:32%;border-radius:.7rem;padding:.5rem 0;font-size:.85rem}
+.hanoi .towers button[aria-pressed=true]{background:#63bcec35;outline:2px solid var(--primary)}
+.hanoi .towers i {position:relative;isolation:isolate;display:flex;flex-direction:column-reverse;align-items:center;height:12.5rem;border-bottom:.58rem solid #6996b6;border-radius:.3rem;margin-bottom:.5rem}
+.hanoi .towers i::before{content:"";position:absolute;bottom:0;height:96%;width:.6rem;border-radius:.4rem;background:#6996b6;z-index:-1}
+.hanoi em{display:block;font:700 .9rem/1.65rem system-ui;border-radius:1rem;color:#173750;box-shadow:inset 0 -.22rem #193d5f26,inset 0 .2rem #ffffff45}
+.hanoi [aria-pressed=true] em:last-child{transform:translateY(-.85rem)}
+@media(prefers-reduced-motion:no-preference){.hanoi em{transition:transform .16s}}

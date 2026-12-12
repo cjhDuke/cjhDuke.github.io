@@ -17,9 +17,18 @@
 
 ## 2. 关键文件列表
 
+- [浮空世界架构提案](FLOATING_ARCHITECTURE.md) 与 [P0 设计、基线及视觉稿](../verification/p0/README.md)：仅供审核，非已上线功能。
+- P1 天空系统（本地实现）：`MainGridLayout.astro` 将 `src/components/sky/Sky.astro` 置于原图上层，`Clouds.astro` 负责云船，`src/lib/sky/runtime.ts` 统一调度粒子与视差。见 [P1 运行约定与验收](../verification/p1/README.md)。P0 架构描述是改造前快照，存储和动效以 P1 为准。
+- P2 取代 P1 的独立明暗开关：`src/utils/setting-utils.ts` 统一解析当地时间、系统或指定场景，`Layout.astro` 内联首屏明暗判定须保持一致；`sky:change` 通知运行时与设置 UI。首页的 `Hero.astro` 在 Swup 容器外，依据容器内的 `#discover` 决定是否显示；`Navbar.astro` 只绑定一次并动态查找延后挂载的 Svelte 面板。见 [P2 验收和状态约定](../verification/p2/README.md)。
+
 - `astro.config.mjs`：Astro 站点配置文件（集成 markdown 插件、集成 remark/rehype 管道）。
 - `src/config.ts`：站点全局配置（标题、作者、导航栏链接、社交账号等）。
-- `src/content/config.ts`：Content Collections 模式定义（posts 与 spec 集合 Schema）。
+- `src/content/config.ts`：Content Collections 模式定义（posts、spec、moments）。
+- [P3 个人空间与内容维护](PERSONAL_SPACE.md)：作品集、近况、碎碎念、相册、音乐、友链和站点记录的内容入口与跨页约定。
+- [P4 游乐场与成就](PLAYGROUND.md) 记录游戏注册、加载、结算和本地存档规则。
+- [P5 图形学实验室](LAB.md) 记录实验注册、按需加载和笔记互链。
+- [P6 知识图谱与统计](INSIGHTS.md) 记录文章关系、统计口径和本地阅读足迹。
+- [P7 浮空岛伙伴与终端](ISLAND.md) 记录云狐交互、彩蛋存档与站内命令。
 - `src/content/posts/`：博客文章 Markdown 文件目录。
 - `src/content/spec/about.md`：个人介绍页面（About）。
 - `src/plugins/remark-mark-highlight.mjs`：自定义 remark 插件（支持 `==高亮==` 语法）。

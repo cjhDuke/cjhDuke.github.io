@@ -1,0 +1,41 @@
+---
+import { render } from "astro:content";
+import Space from "@components/personal/Space.astro";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getMoments } from "@/lib/personal/journal";
+
+const moments = await getMoments();
+const tags = [...new Set(moments.flatMap(({ data }) => data.tags))];
+---
+
+<Space title="碎碎念" subtitle="小到不必单独写一篇文章的事，记在这里。">
+    <moment-log class="card-base block p-5 md:p-8">
+        {tags.length > 0 && <div class="flex flex-wrap gap-2 mb-7" role="group" aria-label="按标签筛选">
+            {["", ...tags].map((tag) => <button type="button" aria-pressed={!tag} data-tag={tag}>{tag || "全部"}</button>)}
+        </div>}
+        {moments.length === 0 && <p>暂时没有公开的动态。</p>}
+        {moments.map(async (entry) => {
+            const { Content } = await render(entry);
+            const date = formatDateToYYYYMMDD(entry.data.published);
+            return <article id={entry.slug} data-tags={JSON.stringify(entry.data.tags)}>
+                <div class="flex flex-wrap items-center gap-3 text-sm text-[var(--space-muted)]">
+                    <a href={`#${entry.slug}`}><time datetime={date}>{date}</time></a>
+                    {entry.data.mood && <span>{entry.data.mood}</span>}
+                    {entry.data.tags.map((tag) => <span>#{tag}</span>)}
+                </div>
+                <h2 class="font-bold text-xl mt-2 mb-3">{entry.data.summary}</h2>
+                <div class="prose dark:prose-invert max-w-none custom-md"><Content /></div>
+            </article>;
+        })}
+    </moment-log>
+</Space>
+
+<style>
+    button { border-radius: 2rem; padding: .55rem 1rem; background: var(--page-bg); }
+    button[aria-pressed="true"] { background: var(--btn-content); color: var(--card-bg); }
+    article { position: relative; margin-left: .5rem; padding: 0 0 2rem 1.6rem; border-left: 1px solid var(--line-color); scroll-margin-top: 6rem; }
+    article:last-child { padding-bottom: 0; }
+    article::before { content: ""; position: absolute; left: -.42rem; top: .25rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 5px var(--btn-regular-bg); }
+    time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--btn-content); }
+    .custom-md :global(pre) { max-width: 100%; overflow: auto; }
+</style>

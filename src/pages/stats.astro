@@ -1,0 +1,30 @@
+---
+import Publication from "@components/insights/charts/Publication.astro";
+import Overview from "@components/insights/Overview.astro";
+import { getArticles } from "@/lib/insights/articles";
+
+const articles = await getArticles(Astro.site ?? Astro.url);
+const counts = [
+	["公开文章", articles.length],
+	["分类", new Set(articles.map((item) => item.category)).size],
+	["标签", new Set(articles.flatMap((item) => item.tags)).size],
+	["发布日", new Set(articles.map((item) => item.date)).size],
+];
+---
+<Overview title="数据统计" description="按公开文章的发布日期、分类和标签统计。">
+    <dl class="ins-counts card-base">{counts.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <Publication articles={articles}/>
+    <insight-view class="card-base footprints" data-view="stats" data-articles={JSON.stringify(articles.map(({slug,title,href})=>({slug,title,href})))} data-pagefind-ignore>
+        <h2>我的阅读足迹</h2>
+        <p>仅保存在当前浏览器，最多保留最近 500 篇，不上传。正文在屏幕内累计显示至少 10 秒，并滚动到文末后，计为已读。</p>
+        <strong data-counts></strong>
+        <progress aria-label="已读文章占比" value="0" max="1"></progress>
+        <p role="status" data-status></p>
+        <div class="ins-actions"><button type="button" data-enable>开启记录</button><button type="button" data-clear disabled>清空足迹</button></div>
+        <div data-confirm hidden>
+            <p>确定清空此浏览器的全部阅读足迹吗？清空后无法恢复。</p>
+            <div class="ins-actions"><button type="button" data-cancel>取消</button><button type="button" data-erase>确认清空</button></div>
+        </div>
+        <ul></ul>
+    </insight-view>
+</Overview>

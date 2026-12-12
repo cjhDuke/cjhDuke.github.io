@@ -1,0 +1,25 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import { games } from "@/games/registry";
+import "@/styles/play.css";
+
+export function getStaticPaths() {
+	return games.map(({ id, title, hint }) => ({
+		params: { id },
+		props: { title, hint },
+	}));
+}
+const { title, hint } = Astro.props;
+const { id } = Astro.params;
+---
+<MainGridLayout title={title} description={hint}>
+    <arcade-host data-game={id} data-pagefind-body>
+        <header class="play-head"><a href={url("/play/")}>← 游乐场</a><span data-best={id}></span></header>
+        <article class="card-base">
+            <h1 class:list={{"sr-only":id!=="hanoi"}}>{title}</h1>
+            <p data-notice role="status"></p>
+            <div data-board data-pagefind-ignore>游戏加载中…</div>
+        </article>
+    </arcade-host>
+</MainGridLayout>

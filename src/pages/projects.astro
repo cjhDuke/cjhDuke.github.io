@@ -1,0 +1,160 @@
+---
+import { Image } from "astro:assets";
+import Space from "@components/personal/Space.astro";
+import { personalProjects, projectDirections } from "@/lib/personal/projects";
+
+const projectCount = String(personalProjects.length).padStart(2, "0");
+---
+
+<Space title="作品集" subtitle="把持续学习与动手实践，整理成可以浏览的作品。">
+	<section class="portfolio" aria-label="项目列表">
+		<div class="portfolio-toolbar">
+			<div class="filters" role="group" aria-label="按项目方向筛选">
+				{projectDirections.map((direction, index) => (
+					<button
+						class:list={["filter-button", { active: index === 0 }]}
+						type="button"
+						aria-pressed={index === 0 ? "true" : "false"}
+						data-filter={direction}
+					>
+						{direction}
+					</button>
+				))}
+			</div>
+			<p class="project-count"><span data-visible-count>{projectCount}</span> 个项目</p>
+		</div>
+
+		<div class="project-grid" aria-live="polite">
+			{personalProjects.map((project, index) => (
+				<article class="project-card" data-direction={project.direction}>
+					<button
+						class="project-cover"
+						type="button"
+						aria-label={`查看${project.title}图片：${project.description}`}
+						data-image-preview
+						data-image-src={project.cover.src}
+						data-image-title={project.title}
+						data-image-description={project.description}
+					>
+						<Image
+							src={project.cover}
+							alt={`${project.title}的站内画面`}
+							loading="lazy"
+							width={1200}
+							class="cover-image"
+						/>
+						<span class="cover-index">0{index + 1} <span> / 03</span></span>
+						<span class="cover-arrow" aria-hidden="true">↗</span>
+					</button>
+					<div class="project-body">
+						<div class="project-meta">
+							<span>{project.direction}</span>
+							<span class="status"><i aria-hidden="true"></i>{project.status}</span>
+						</div>
+						<h3>{project.title}</h3>
+						<p class="project-description">{project.description}</p>
+						{project.date && <p class="project-date">更新于 <time datetime={project.date}>{project.date}</time></p>}
+						<ul class="stack-list" aria-label="技术栈">
+							{project.stack.map((technology) => <li>{technology}</li>)}
+						</ul>
+						{(project.github || project.demo || project.video || project.notes?.length || project.logs?.length) && (
+							<div class="project-links">
+								{project.demo && <a href={project.demo}>体验项目<span aria-hidden="true"> ↗</span></a>}
+								{project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub<span aria-hidden="true"> ↗</span></a>}
+								{project.video && <a href={project.video} target="_blank" rel="noreferrer">演示视频<span aria-hidden="true"> ↗</span></a>}
+								{project.notes?.map((note) => <a href={note.href}>{note.label}<span aria-hidden="true"> ↗</span></a>)}
+								{project.logs?.map((log) => <a href={log.href}>{log.label}<span aria-hidden="true"> ↗</span></a>)}
+							</div>
+						)}
+					</div>
+				</article>
+			))}
+		</div>
+		<p class="empty-state" hidden>这个方向还没有收录项目。</p>
+		<dialog class="image-dialog" aria-label="项目图片预览">
+			<button class="dialog-close" type="button" aria-label="关闭图片预览">×</button>
+			<button class="dialog-previous" type="button" aria-label="上一张图片">←</button>
+			<figure>
+				<img class="dialog-image" alt="" />
+				<figcaption><strong class="dialog-title"></strong><span class="dialog-description"></span></figcaption>
+			</figure>
+			<button class="dialog-next" type="button" aria-label="下一张图片">→</button>
+		</dialog>
+	</section>
+</Space>
+
+<style>
+	.portfolio {
+		--portfolio-ink: #23343d;
+		--portfolio-muted: #586d78;
+		--portfolio-line: color-mix(in srgb, var(--portfolio-ink) 12%, transparent);
+		padding: clamp(.5rem, 1vw, .9rem);
+		color: var(--portfolio-ink);
+		background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+		border: 1px solid var(--portfolio-line);
+		border-radius: var(--radius-large);
+		box-shadow: 0 18px 58px #142b3510;
+	}
+
+	.project-count { font-family: var(--font-mono), monospace; letter-spacing: .1em; }
+
+
+
+
+
+	.portfolio-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--portfolio-line); border-bottom: 1px solid var(--portfolio-line); padding: 1rem 0; }
+	.filters { display: flex; flex-wrap: wrap; gap: .45rem; }
+	.filter-button { border: 1px solid transparent; border-radius: 99px; padding: .48rem .85rem; color: var(--portfolio-muted); background: transparent; font: inherit; font-size: .78rem; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+	.filter-button:hover, .filter-button.active { color: var(--portfolio-ink); background: color-mix(in srgb, var(--primary) 12%, var(--card-bg)); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+	.filter-button:focus-visible, .project-cover:focus-visible, .project-links a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+	.project-count { flex: none; color: var(--portfolio-muted); font-size: .67rem; letter-spacing: .04em; }
+	.project-count span { color: var(--portfolio-ink); font-weight: 700; }
+	.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-top: .8rem; }
+	.project-card { overflow: hidden; border: 1px solid var(--portfolio-line); border-radius: calc(var(--radius-large) * .72); background: color-mix(in srgb, var(--card-bg) 96%, transparent); transition: transform .25s ease, box-shadow .25s ease; }
+	.project-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #142b3515; }
+	.project-card[hidden] { display: none; }
+	.project-cover { position: relative; display: block; width: 100%; overflow: hidden; aspect-ratio: 1.8; padding: 0; border: 0; background: color-mix(in srgb, var(--primary) 13%, var(--card-bg)); cursor: zoom-in; }
+	.cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+	.project-card:hover .cover-image { transform: scale(1.035); }
+	.cover-index, .cover-arrow { position: absolute; display: grid; place-items: center; color: white; background: #142b35b8; backdrop-filter: blur(10px); }
+	.cover-index { top: .8rem; left: .8rem; border-radius: 99px; padding: .4rem .68rem; font: 600 .68rem var(--font-mono), monospace; }
+	.cover-index span { display: inline; color: #ffffff9c; }
+	.cover-arrow { right: .8rem; bottom: .8rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; font-size: 1.1rem; }
+	.project-body { padding: 1.1rem 1.2rem 1.25rem; }
+	.project-meta { display: flex; align-items: center; justify-content: space-between; color: var(--primary); font-size: .67rem; font-weight: 650; }
+	.status { display: flex; align-items: center; gap: .38rem; color: var(--portfolio-muted); font-weight: 450; }
+	.status i { width: .38rem; height: .38rem; border-radius: 50%; background: #62a77e; box-shadow: 0 0 0 3px #62a77e20; }
+	.project-body h3 { margin: .72rem 0 .4rem; font-size: 1.12rem; letter-spacing: -.025em; }
+	.project-description { min-height: 3.25rem; margin: 0; color: var(--portfolio-muted); font-size: .79rem; line-height: 1.7; }
+	.project-date { margin: .38rem 0 0; color: var(--portfolio-muted); font-size: .67rem; }
+	.stack-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+	.stack-list li { border-radius: 99px; padding: .28rem .55rem; color: var(--portfolio-muted); background: color-mix(in srgb, var(--portfolio-ink) 5%, transparent); font-size: .64rem; }
+	.project-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; border-top: 1px solid var(--portfolio-line); margin-top: .9rem; padding-top: .75rem; }
+	.project-links a { color: var(--primary); font-size: .7rem; text-decoration: none; }
+	.project-links a:hover { text-decoration: underline; }
+	.image-dialog { position: fixed; margin: auto; width: min(92vw, 70rem); max-width: none; max-height: 90vh; overflow: visible; padding: 1rem; border: 1px solid #ffffff2b; border-radius: 1.25rem; color: #f5f8fb; background: #17232df2; box-shadow: 0 24px 90px #0008; }
+	.image-dialog::backdrop { background: #07131dcc; backdrop-filter: blur(9px); }
+	.image-dialog figure { display: grid; justify-items: center; gap: .8rem; margin: 0; }
+	.dialog-image { display: block; max-width: 100%; max-height: 73vh; width: auto; height: auto; object-fit: contain; border-radius: .65rem; }
+	.image-dialog figcaption { display: grid; justify-items: center; gap: .3rem; text-align: center; }
+	.dialog-title { font-size: .95rem; }
+	.dialog-description { color: #c1d0d9; font-size: .78rem; }
+	.dialog-close, .dialog-previous, .dialog-next { position: absolute; z-index: 1; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid #ffffff35; border-radius: 50%; color: #fff; background: #17232dcc; font: inherit; font-size: 1.25rem; cursor: pointer; }
+	.dialog-close { top: -.8rem; right: -.8rem; }
+	.dialog-previous { top: 50%; left: -.8rem; transform: translateY(-50%); }
+	.dialog-next { top: 50%; right: -.8rem; transform: translateY(-50%); }
+	.dialog-close:hover, .dialog-previous:hover, .dialog-next:hover { background: var(--primary); }
+	.image-dialog:focus-visible, .dialog-close:focus-visible, .dialog-previous:focus-visible, .dialog-next:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+	.empty-state { padding: 2rem 0; color: var(--portfolio-muted); text-align: center; }
+	:global(html.dark) .portfolio { --portfolio-ink: #e2edf0; --portfolio-muted: #a0b1b7; box-shadow: 0 18px 58px #0002; }
+	:global(html.dark) .project-card:hover { box-shadow: 0 16px 35px #0003; }
+	@media (max-width: 640px) {
+		.portfolio-toolbar { align-items: start; flex-direction: column; }
+		.project-grid { grid-template-columns: 1fr; gap: .85rem; padding-top: .9rem; }
+		.project-description { min-height: 0; }
+	}
+	@media (min-width: 1100px) { .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@media (prefers-reduced-motion: reduce) {
+		.project-card, .cover-image, .filter-button { transition: none; }
+	}
+</style>

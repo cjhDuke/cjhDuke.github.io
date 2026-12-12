@@ -1,0 +1,21 @@
+---
+import LabSketch from "@components/LabSketch.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { experiments } from "@/experiments/registry";
+import "@/styles/lab.css";
+---
+<MainGridLayout title="实验室" description="动手探索 GAMES101 图形学笔记里的算法。">
+    <div class="lab" data-pagefind-body>
+        <header class="card-base lab-heading"><h1>图形学实验室</h1><p>从 GAMES101 笔记出发，拖动一个点，观察图像如何变化。</p></header>
+        <div class="lab-catalog">
+            {experiments.map(item=><section class="card-base">
+                <a class="lab-launch" href={url("/lab/"+item.id+"/")}>
+                    <LabSketch id={item.id}/>
+                    <div><h2>{item.title}</h2><p>{item.question}</p><strong>进入实验 →</strong></div>
+                </a>
+                <a class="lab-post" href={getPostUrlBySlug(item.post)}>阅读笔记 ↗</a>
+            </section>)}
+        </div>
+    </div>
+</MainGridLayout>

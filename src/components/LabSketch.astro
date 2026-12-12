@@ -1,0 +1,42 @@
+---
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+<svg viewBox="0 0 320 172" fill="none" aria-hidden="true" class="lab-sketch">
+    <defs>
+        <pattern id={"mesh-"+id} width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M0 16V0H16" stroke="currentColor" opacity=".24"/>
+        </pattern>
+    </defs>
+    <rect width="320" height="172" fill={"url(#mesh-"+id+")"}/>
+    {id==="raster" && <>
+        {Array.from({length:20*10},(_,index)=>{
+            const left=index%20*16;
+            const top=Math.floor(index/20)*16;
+            const weight=Array.from({length:16},(_,offset)=>{
+                const x=left+2+offset%4*4;
+                const y=top+2+Math.floor(offset/4)*4;
+                return y>=146-(x-37)*118/146 && y>=28+(x-183)*93/100 && y<=146-(x-37)*25/246;
+            }).filter(Boolean).length;
+            return weight>0 && <rect x={left+1} y={top+1} width="14" height="14" rx="1" fill="#2f9ad8" opacity={weight/16}/>
+        })}
+        <path d="M37 146 183 28 283 121Z" stroke="currentColor" stroke-width="1.5"/>
+        {[[37,146],[183,28],[283,121]].map(([cx,cy])=><circle cx={cx} cy={cy} r="6" fill="#ff9951" stroke="white" stroke-width="2"/>)}
+    </>}
+    {id==="ray" && <>
+        <circle cx="179" cy="128" r="57" fill="#5ac7c1" fill-opacity=".36" stroke="#219c99" stroke-width="2"/>
+        <circle cx="267" cy="108" r="26" fill="#7aaee9" fill-opacity=".4" stroke="#528cce" stroke-width="2"/>
+        <path d="M179 128V13" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+        <path d="M34 18 179 71 299 27" stroke="#ed8a31" stroke-width="3"/>
+        <path d="m88 29 11 13-17 1m163-5 17 2-11 12" fill="#ed8a31"/>
+        <circle cx="179" cy="71" r="5" fill="#fff" stroke="#ed8a31" stroke-width="2"/>
+    </>}
+    {id==="bezier" && <>
+        <path d="M31 125 89 3 210 165 291 36" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.8"/>
+        <path d="M31 125C89 3 210 165 291 36" stroke="#8974db" stroke-width="4"/>
+        <path d="M60 64 149.5 84 250.5 100.5M104.75 74 200 92.25" stroke="#21a6a5" stroke-width="2"/>
+        {[[31,125],[89,3],[210,165],[291,36],[152.375,83.125]].map(([cx,cy])=><circle cx={cx} cy={cy} r="5" stroke="white" stroke-width="2" fill="#ee9048"/>)}
+    </>}
+</svg>

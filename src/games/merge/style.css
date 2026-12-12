@@ -1,0 +1,62 @@
+.game-merge {
+	--merge-ink: #31556c;
+	--merge-muted: #648398;
+	--merge-sky: #e8f6ff;
+	--merge-line: #c9e2f2;
+	width: min(100%, 440px);
+	margin: 0 auto;
+	padding: clamp(14px, 4vw, 24px);
+	color: var(--merge-ink);
+	background: var(--card-bg, #f8fcff);
+	border: 1px solid color-mix(in srgb, var(--primary, #74b9dc) 22%, transparent);
+	border-radius: 26px;
+	box-shadow: 0 16px 40px rgb(83 143 176 / 12%);
+	font-family: inherit;
+}
+
+html.dark .game-merge {
+	--merge-ink: #d8ecf7;
+	--merge-muted: #a4c0d1;
+	--merge-sky: #22394b;
+	--merge-line: #38566a;
+	box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+}
+
+.game-merge * { box-sizing: border-box; }
+.game-merge .merge-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.game-merge .merge-eyebrow { margin: 0 0 3px; color: var(--primary, #62a9d2); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.game-merge h2 { margin: 0; color: var(--merge-ink); font-size: clamp(21px, 6vw, 27px); font-weight: 800; }
+.game-merge .merge-restart { flex: none; min-height: 36px; padding: 0 12px; color: var(--merge-ink); background: var(--merge-sky); border: 1px solid var(--merge-line); border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.game-merge .merge-restart:hover { border-color: var(--primary, #62a9d2); }
+.game-merge .merge-intro { margin: 8px 0 16px; color: var(--merge-muted); font-size: 13px; line-height: 1.6; }
+.game-merge .merge-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.game-merge .merge-stats > div { display: grid; gap: 3px; padding: 8px 10px; background: var(--merge-sky); border: 1px solid var(--merge-line); border-radius: 14px; }
+.game-merge .merge-stats span { color: var(--merge-muted); font-size: 10px; }
+.game-merge .merge-stats strong { color: var(--merge-ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.game-merge .merge-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 1.5vw, 8px); padding: clamp(6px, 2vw, 10px); background: color-mix(in srgb, var(--primary, #74b9dc) 13%, var(--merge-sky)); border: 1px solid var(--merge-line); border-radius: 19px; touch-action: manipulation; }
+.game-merge .merge-cell { display: grid; aspect-ratio: 1; min-width: 0; place-items: center; padding: 0; color: #3d7696; background: #f5fbff; border: 1px solid #d9edf8; border-radius: clamp(8px, 2.5vw, 13px); font-family: inherit; font-size: clamp(20px, 7vw, 31px); line-height: 1; cursor: pointer; transition: transform .13s ease, box-shadow .13s ease, background .13s ease; }
+.game-merge .merge-cell:hover { transform: translateY(-1px); }
+.game-merge .merge-cell:focus-visible { outline: 3px solid var(--primary, #62a9d2); outline-offset: 1px; }
+.game-merge .merge-cell.is-selected { z-index: 1; background: #fff2bd; border-color: #eabf54; box-shadow: 0 0 0 2px rgb(234 191 84 / 35%); transform: scale(.94); }
+.game-merge .merge-cell.is-empty { color: #b6cfdd; background: rgb(255 255 255 / 35%); border-style: dashed; }
+.game-merge .merge-cell.tier-2 { color: #6599c9; background: #e8f2ff; }
+.game-merge .merge-cell.tier-3 { color: #9a79bc; background: #f1eaff; }
+.game-merge .merge-cell.tier-4 { color: #bd7fa2; background: #ffedf5; }
+.game-merge .merge-cell.tier-5 { color: #ca8d50; background: #fff1dc; }
+.game-merge .merge-cell.tier-6 { color: #5b9f91; background: #e3f8ef; }
+.game-merge .merge-cell.tier-7 { color: #627fce; background: #e8edff; }
+.game-merge .merge-cell.tier-8 { background: linear-gradient(135deg, #ffe3e7, #fff3d1 35%, #ddf7e8 68%, #e4e9ff); }
+.game-merge .merge-cell:disabled { cursor: default; }
+.game-merge .merge-message { min-height: 24px; margin: 12px 2px 5px; color: var(--merge-ink); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.game-merge .merge-message.is-result { color: var(--primary, #4e99c3); }
+.game-merge .merge-help { margin: 0 2px; color: var(--merge-muted); font-size: 11px; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+	.game-merge .merge-cell { transition: none; }
+}
+
+@media (max-width: 340px) {
+	.game-merge { padding: 12px; border-radius: 20px; }
+	.game-merge .merge-stats { gap: 5px; }
+	.game-merge .merge-stats > div { padding: 7px; }
+}

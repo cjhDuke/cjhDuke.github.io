@@ -1,0 +1,26 @@
+.insights{--ins-ink:#183954;--ins-muted:#526d82;--ins-accent:#106890;--ins-tint:#e7f4fc;--ins-pad:clamp(.9rem,2.5vw,1.65rem);color:var(--ins-ink);display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.dark .insights{--ins-ink:#e8f5ff;--ins-muted:#b6cddd;--ins-accent:#91dbff;--ins-tint:#20425f}
+.insights>header,.article-index,.footprints,.ins-counts{padding:var(--ins-pad)}
+.insights>header,.insights>header nav,.ins-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.insights>header{justify-content:space-between;gap:1rem}
+.insights>header h1{font-size:clamp(1.6rem,3vw,2rem);font-weight:760}
+.insights>header p,.footprints p{color:var(--ins-muted);font-size:.92rem;line-height:1.7}
+.insights>header nav a,.ins-actions button{font-weight:650;padding:.58rem .85rem;border-radius:.75rem;background:var(--ins-tint);color:var(--ins-accent)}
+.insights>header nav [aria-current],.ins-actions button:first-child{background:var(--ins-accent);color:var(--card-bg)}
+.ins-actions button:disabled{opacity:.55;cursor:not-allowed}
+.ins-counts{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.ins-counts div+div{border-left:1px solid var(--line-divider)}
+.ins-counts dt{font-size:.88rem;color:var(--ins-muted)}
+.ins-counts dd{font-weight:750;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--ins-accent)}
+.insights insight-view{display:block;min-width:0}
+.article-index summary{cursor:pointer;font-weight:650}
+.insights :is(.article-index,.footprints) li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding-top:.85rem}
+.insights :is(.article-index,.footprints) a{color:var(--ins-accent);font-weight:600;overflow-wrap:anywhere}
+.insights :is(.article-index,.footprints) a:hover{text-decoration:underline}
+.insights :is(.article-index,.footprints) small{color:var(--ins-muted)}
+.footprints h2{font-size:1.28rem;font-weight:700}
+.footprints p,.footprints progress{margin:.55rem 0}
+.footprints progress{display:block;width:100%;height:.6rem;accent-color:var(--ins-accent)}
+.footprints [data-confirm]{padding:1rem;margin-top:1rem;border:1px solid var(--line-divider);border-radius:.85rem}
+.footprints [data-erase]{color:#fff;background:#ad3744}
+@media(max-width:420px){.ins-counts dt{font-size:.78rem}.ins-counts{padding-inline:.4rem}}

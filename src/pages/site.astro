@@ -1,0 +1,60 @@
+---
+import Space from "@components/personal/Space.astro";
+import { url } from "@utils/url-utils";
+import { siteConfig } from "@/config";
+
+const milestones = [
+	{
+		date: "2026-12-12",
+		title: "从清晨到星夜",
+		detail:
+			"浮岛、云层和飞艇有了自己的节奏。天空随本地时间变化，阅读时暂停装饰动效。",
+		href: "/",
+	},
+	{
+		date: "2026-12-10",
+		title: "图形学笔记：光线追踪",
+		detail: "GAMES101 系列加入 RayTracing，记录从光线投射到反射和折射的过程。",
+		href: "/posts/raytracing/",
+	},
+	{
+		date: "2026-12-09",
+		title: "从 Hexo 迁移到 Astro",
+		detail: "换用 Fuwari，加入数学公式、折叠目录和 Giscus 评论。",
+		href: "/archive/",
+	},
+];
+---
+
+<Space title="关于本站" subtitle={siteConfig.subtitle}>
+    <section class="card-base p-6 md:p-8">
+        <h2>从 Markdown 到网页</h2>
+        <p class="leading-7 text-[var(--space-muted)]">笔记用 Markdown 编写。Astro 在构建时排版公式和代码，Pagefind 生成搜索索引，最后由 GitHub Pages 托管静态页面。</p>
+        <div class="flex flex-wrap gap-2 my-4">
+            {["Astro", "Fuwari", "Svelte", "KaTeX", "Pagefind", "GitHub Pages"].map((tool) => <span>{tool}</span>)}
+        </div>
+        <div class="flex flex-wrap gap-5 text-[var(--btn-content)] font-semibold">
+            <a href="https://github.com/cjhDuke/cjhDuke.github.io" target="_blank" rel="noopener">源代码 ↗</a>
+            <a href={url("/rss.xml")} data-no-swup>订阅文章 RSS ↗</a>
+        </div>
+    </section>
+    <section class="card-base mt-4 p-6 md:p-8">
+        <h2>建站记录</h2>
+        {milestones.map((item) => <a class="milestone" href={url(item.href)}>
+            <time datetime={item.date}>{item.date}</time>
+            <div><h3>{item.title} ↗</h3><p>{item.detail}</p></div>
+        </a>)}
+    </section>
+</Space>
+
+<style>
+    h2 { font-size: 1.3rem; font-weight: bold; margin-bottom: .8rem; }
+    span { font-size: .85rem; border-radius: .65rem; padding: .3rem .75rem; background: var(--btn-regular-bg); color: var(--btn-content); }
+    .milestone { display: grid; grid-template-columns: 8rem 1fr; padding-block: 1rem; gap: .35rem; }
+    .milestone + .milestone { border-top: 1px solid var(--line-divider); }
+    .milestone:hover h3 { color: var(--primary); }
+    time { color: var(--btn-content); font-variant-numeric: tabular-nums; }
+    h3 { font-weight: bold; }
+    .milestone p { margin-top: .3rem; color: var(--space-muted); }
+    @media(max-width: 600px) { .milestone { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,148 @@
+<script>
+class MomentLog extends HTMLElement {
+    connectedCallback() {
+        this.onclick = (event) => {
+            const button = event.target;
+            if (!(button instanceof HTMLButtonElement) || button.dataset.tag === undefined) return;
+            const tag = button.dataset.tag;
+            for (const toggle of this.querySelectorAll("button[data-tag]")) {
+                toggle.setAttribute("aria-pressed", String(toggle === button));
+            }
+            for (const article of this.querySelectorAll("article")) {
+                article.hidden = !!tag && !JSON.parse(article.dataset.tags || "[]").includes(tag);
+            }
+        };
+    }
+}
+if (!customElements.get("moment-log")) customElements.define("moment-log", MomentLog);
+
+class PhotoAlbum extends HTMLElement {
+	connectedCallback() {
+		const dialog = this.querySelector("dialog");
+		const image = dialog?.querySelector<HTMLImageElement>("img");
+		const title = dialog?.querySelector<HTMLElement>("[data-gallery-title]");
+		const description = dialog?.querySelector<HTMLElement>("[data-gallery-description]");
+		if (!dialog || !image || !title || !description) return;
+
+		let active: HTMLButtonElement;
+		const show = (button: HTMLButtonElement) => {
+			active = button;
+			image.src = button.dataset.gallerySrc || "";
+			image.alt = button.dataset.galleryTitle || "";
+			title.textContent = image.alt;
+			description.textContent = button.dataset.galleryDescription || "";
+			if (!dialog.open) dialog.showModal();
+		};
+		const step = (offset: number) => {
+			const visible = [...this.querySelectorAll<HTMLButtonElement>("article:not([hidden]) [data-gallery-open]")];
+			if (visible.length) show(visible[(visible.indexOf(active) + offset + visible.length) % visible.length]);
+		};
+		this.onclick = (event) => {
+			const button = event.target instanceof Element ? event.target.closest("button") : null;
+			if (!button) return;
+			const filter = button.dataset.galleryFilter;
+			if (filter !== undefined) {
+				for (const toggle of this.querySelectorAll("[data-gallery-filter]")) {
+					toggle.setAttribute("aria-pressed", String(toggle === button));
+				}
+				for (const card of this.querySelectorAll("article")) {
+					card.hidden = filter !== "全部" && card.dataset.galleryCategory !== filter;
+				}
+			} else if (button.matches("[data-gallery-open]")) show(button);
+			else if (button.matches("[data-gallery-close]")) dialog.close();
+			else if (button.matches("[data-gallery-next]")) step(1);
+			else if (button.matches("[data-gallery-previous]")) step(-1);
+		};
+		dialog.onkeydown = (event) => {
+			if (event.key === "ArrowRight") step(1);
+			if (event.key === "ArrowLeft") step(-1);
+		};
+	}
+}
+if (!customElements.get("photo-album")) customElements.define("photo-album", PhotoAlbum);
+
+	const initializePortfolioFilters = () => {
+		const root = document.querySelector(".portfolio");
+		if (!root || root.hasAttribute("data-filters-ready")) return;
+		root.setAttribute("data-filters-ready", "true");
+
+		const dialog = root.querySelector<HTMLDialogElement>(".image-dialog");
+		const emptyState = root.querySelector<HTMLElement>(".empty-state");
+		const visibleCountLabel = root.querySelector<HTMLElement>("[data-visible-count]");
+		const dialogImage = dialog?.querySelector<HTMLImageElement>(".dialog-image");
+		const dialogTitle = dialog?.querySelector<HTMLElement>(".dialog-title");
+		const dialogDescription = dialog?.querySelector<HTMLElement>(".dialog-description");
+		const knownDirections = [...root.querySelectorAll<HTMLButtonElement>(".filter-button")]
+			.map((button) => button.dataset.filter)
+			.filter((direction): direction is string => Boolean(direction));
+		let activeImageIndex = 0;
+
+		const visibleImageButtons = () =>
+			[...root.querySelectorAll<HTMLButtonElement>(".project-card:not([hidden]) [data-image-preview]")];
+		const applyDirection = (selectedDirection: string, updateAddress: boolean) => {
+			let visibleCount = 0;
+			root.querySelectorAll<HTMLButtonElement>(".filter-button").forEach((candidate) => {
+				const selected = candidate.dataset.filter === selectedDirection;
+				candidate.classList.toggle("active", selected);
+				candidate.setAttribute("aria-pressed", String(selected));
+			});
+			root.querySelectorAll<HTMLElement>(".project-card").forEach((card) => {
+				const matches = selectedDirection === "全部" || card.dataset.direction === selectedDirection;
+				card.hidden = !matches;
+				if (matches) visibleCount += 1;
+			});
+			if (emptyState) emptyState.hidden = visibleCount > 0;
+			if (visibleCountLabel) visibleCountLabel.textContent = String(visibleCount).padStart(2, "0");
+			if (updateAddress) {
+				const currentUrl = new URL(window.location.href);
+				if (selectedDirection === "全部") currentUrl.searchParams.delete("direction");
+				else currentUrl.searchParams.set("direction", selectedDirection);
+				history.replaceState(history.state, "", currentUrl);
+			}
+		};
+
+		const showImageAt = (index: number) => {
+			const imageButtons = visibleImageButtons();
+			if (!dialog || !dialogImage || !dialogTitle || !dialogDescription || imageButtons.length === 0) return;
+			activeImageIndex = (index + imageButtons.length) % imageButtons.length;
+			const imageButton = imageButtons[activeImageIndex];
+			dialogImage.src = imageButton.dataset.imageSrc ?? "";
+			dialogImage.alt = imageButton.dataset.imageTitle ?? "";
+			dialogTitle.textContent = imageButton.dataset.imageTitle ?? "";
+			dialogDescription.textContent = imageButton.dataset.imageDescription ?? "";
+		};
+
+		root.addEventListener("click", (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const filterButton = target.closest<HTMLButtonElement>(".filter-button");
+			if (filterButton) {
+				applyDirection(filterButton.dataset.filter ?? "全部", true);
+				return;
+			}
+
+			const previewButton = target.closest<HTMLButtonElement>("[data-image-preview]");
+			if (previewButton) {
+				showImageAt(visibleImageButtons().indexOf(previewButton));
+				if (!dialog?.open) dialog?.showModal();
+				return;
+			}
+			if (target.closest(".dialog-close")) dialog?.close();
+			if (target.closest(".dialog-previous")) showImageAt(activeImageIndex - 1);
+			if (target.closest(".dialog-next")) showImageAt(activeImageIndex + 1);
+		});
+
+		const savedDirection = new URL(window.location.href).searchParams.get("direction");
+		if (savedDirection && knownDirections.includes(savedDirection)) applyDirection(savedDirection, false);
+
+		dialog?.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+				event.preventDefault();
+				showImageAt(activeImageIndex + (event.key === "ArrowRight" ? 1 : -1));
+			}
+		});
+	};
+
+	initializePortfolioFilters();
+	document.addEventListener("swup:page:view", initializePortfolioFilters);
+</script>

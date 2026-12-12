@@ -1,0 +1,29 @@
+---
+const { id } = Astro.props;
+---
+<svg viewBox="0 0 240 134" fill="none" aria-hidden="true">
+    <ellipse cx="120" cy="116" rx="92" ry="8" fill="#204e77" opacity=".12"/>
+    {id==="hanoi" && <>
+        <circle cx="163" cy="50" r="36" fill="#ffdf88"/>
+        <path d="M102 71a13 13 0 0 1 13-13 21 21 0 0 1 41 0 12 12 0 0 1 14 13M5 45a10 10 0 0 1 10-10 15 15 0 0 1 29 1 9 9 0 0 1 11 9" fill="#fff" opacity=".76"/>
+        <path d="M84 28Q135 -4 194 37" stroke="#407b9c" stroke-width="2" stroke-dasharray="4 5"/>
+        <path d="m184 40 15 1-6-14" stroke="#407b9c" stroke-width="3" stroke-linecap="round"/>
+        {[52,120,188].map(center=><rect x={center-4} y="49" width="8" height="60" rx="4" fill="#52789c"/>)}
+        <rect x="12" y="103" width="216" height="12" rx="6" fill="#39698c"/>
+        <rect x="12" y="101" width="216" height="8" rx="4" fill="#78adce"/>
+        {["#8172ce","#338cd4","#39b7a7","#f5a248"].map((fill,index)=><g transform={`translate(${14+index*7} ${88-index*14})`}><rect width={76-index*14} height="14" rx="7" fill={fill}/><rect x="4" y="2" width={66-index*14} height="3" rx="2" fill="white" opacity=".42"/></g>)}
+    </>}
+    {id==="merge" && <>
+        {[[38,68,0.7],[135,67,0.74],[63,21,1.08]].map(([left,top,scale],index)=><g transform={`translate(${left} ${top}) scale(${scale})`}><path d="M20 56a19 19 0 0 1 0-38 29 29 0 0 1 56 2 18 18 0 1 1 4 36Z" fill={["#84c5ec","#928be1","#fff"][index]}/><text x="48" y="42" font-size="28" font-weight="800" text-anchor="middle" fill="#375981">{index===2?4:3}</text></g>)}
+    </>}
+    {id==="snake" && <>
+        <path d="M52 95h66a16 16 0 1 0 0-32H83a16 16 0 1 1 0-32h58" stroke="#169b89" stroke-width="24" stroke-linecap="round"/>
+        <circle cx="141" cy="27" r="4" fill="#fff"/>
+        <path d="m183 13 6 13 14 2-11 10 3 14-12-7-13 7 3-14-11-10 15-2Z" fill="#f6ab30"/>
+    </>}
+    {id==="mines" && <>
+        {Array.from({length:12},(_,index)=><rect x={45+index%4*38} y={12+Math.floor(index/4)*35} width="34" height="31" rx="7" fill={[1,5,6,10].includes(index)?"#fff6dc":"#80aee1"}/>)}
+        <path d="M101 25v37h37v36" stroke="#cc7656" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"/>
+        <path d="M176 88V46" stroke="#335376" stroke-width="4"/><path d="M176 43l30 9-30 12Z" fill="#e96964"/>
+    </>}
+</svg>

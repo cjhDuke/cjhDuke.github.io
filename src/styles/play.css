@@ -1,0 +1,45 @@
+arcade-host{display:block;min-width:0;color:#183850;--muted:#526d82;--pad:clamp(.85rem,3vw,1.8rem)}
+.dark arcade-host{color:#edf8ff;--muted:#bed0de}
+arcade-host .play-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 .8rem;padding:.75rem 1rem;border-radius:1rem;background:var(--card-bg);gap:.6rem;flex-wrap:wrap}
+arcade-host .play-head a{font-weight:650;color:var(--btn-content)}
+arcade-host h1{font-size:1.85rem;font-weight:800}
+arcade-host h2{font-size:1.24rem;font-weight:700}
+arcade-host .challenge{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem;border-radius:var(--radius-large,1rem);background:linear-gradient(115deg,#e0f6ff,#a9dbfb);color:#174761;padding:var(--pad);margin-bottom:1.6rem}
+.dark arcade-host .challenge{background:linear-gradient(120deg,#1c435e,#275579);color:#e4f6ff}
+arcade-host .challenge h2{font-size:clamp(2rem,4vw,3rem);line-height:1.4}
+arcade-host .challenge p:first-child{font-size:.86rem;font-weight:650}
+arcade-host .challenge a{display:inline-block;margin-top:1rem;background:#16668e;color:white;border-radius:2rem;padding:.6rem 1.2rem;font-weight:650}
+.dark arcade-host .challenge a{background:#a7e1ff;color:#13334a}
+arcade-host .challenge svg{width:100%}
+arcade-host .games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1rem 0 1.5rem}
+arcade-host .games a{padding:.55rem .55rem 1rem}
+arcade-host .games :is(strong,p,small){display:block;margin:.35rem .25rem 0}
+arcade-host .games svg{background:#d5ecf8;border-radius:.8rem;width:100%;margin-bottom:.7rem}
+arcade-host .games a:nth-child(2) svg{background:#e1dcfa}
+arcade-host .games a:nth-child(3) svg{background:#c6f0df}
+arcade-host .games a:nth-child(4) svg{background:#fee7cd}
+.dark arcade-host .games svg{filter:brightness(.86)}
+arcade-host .games a:hover,arcade-host .challenge a:hover{outline:2px solid var(--primary)}
+arcade-host .games p,arcade-host #badges p,arcade-host small,arcade-host [data-best]{color:var(--muted);font-size:.85rem}
+arcade-host #badges,arcade-host article{padding:var(--pad)}
+arcade-host #badges{scroll-margin-top:6rem}
+arcade-host .medals{display:grid;grid-template-columns:repeat(3,1fr);gap:1.35rem .85rem;margin-top:1.4rem}
+arcade-host .medals svg{width:2.5rem;float:left;margin-right:.7rem;color:#a3b6c5}
+arcade-host .earned svg{color:#eda62d}
+arcade-host .medals small{display:block}
+arcade-host .medals p{clear:both;padding-top:.35rem}
+arcade-host article>h1:not(.sr-only){text-align:center;margin-bottom:.75rem}
+arcade-host [data-notice]:not(:empty){text-align:center;margin:.6rem auto;background:var(--btn-regular-bg);padding:.65rem;border-radius:.8rem}
+@media(max-width:780px){
+arcade-host .games,arcade-host .medals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+arcade-host .challenge{grid-template-columns:1fr;gap:.4rem;text-align:center}
+arcade-host .challenge svg{grid-row:1;max-width:12rem;margin:auto}
+arcade-host .medals svg{width:1.9rem;margin-right:.4rem}
+arcade-host .play-head{font-size:.88rem}
+arcade-host .games p{font-size:.79rem}
+}
+arcade-host .game-merge .merge-board button.merge-cell{font-size:clamp(1.1rem,4vw,1.6rem);font-weight:750;color:#234e6b}
+arcade-host .game-snake [data-start]{background:#17648b;color:white}
+arcade-host .game-snake canvas{touch-action:none}

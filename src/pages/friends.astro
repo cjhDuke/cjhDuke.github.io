@@ -1,0 +1,37 @@
+---
+import Space from "@components/personal/Space.astro";
+import { profileConfig, siteConfig } from "@/config";
+import { friends } from "@/lib/personal/journal";
+
+const email = profileConfig.links.find((link) =>
+	link.url.startsWith("mailto:"),
+);
+const address = Astro.site?.href ?? Astro.url.origin;
+---
+
+<Space title="友情链接" subtitle="从这座浮空岛，去看看别人的小世界。">
+    {friends.length > 0 && <ul class="grid gap-4 sm:grid-cols-2 mb-4">
+        {friends.map((friend) => <li class="card-base">
+            <a class="flex gap-4 p-5 items-center hover:text-[var(--btn-content)]" href={friend.url} target="_blank" rel="noopener noreferrer">
+                {friend.avatar && <img src={friend.avatar} alt="" width="56" height="56" class="rounded-full" loading="lazy" />}
+                <div><h2 class="text-lg font-bold">{friend.name} ↗</h2><p class="text-[var(--space-muted)]">{friend.description}</p></div>
+            </a>
+        </li>)}
+    </ul>}
+    <section class="card-base p-6 md:p-8">
+        <h2 class="font-bold text-xl">交换友链</h2>
+        <p class="my-4 leading-7">如果你也有自己的博客，欢迎发来站名、网址和一句介绍。下面是本站的信息，方便你直接引用。</p>
+        <div class="contact">
+            <img src="/favicon/favicon.png" width="52" height="52" alt="" />
+            <div><strong>{siteConfig.title}</strong><p>{siteConfig.subtitle}</p><a href={address}>{address}</a></div>
+        </div>
+        {email && <a class="btn-regular rounded-xl inline-flex px-5 py-3 mt-5" href={`${email.url}?subject=${encodeURIComponent("博客友链交换")}`}>写邮件给 {profileConfig.name} ↗</a>}
+    </section>
+</Space>
+
+<style>
+    .contact { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; background: var(--page-bg); border-radius: 1rem; }
+    .contact img { flex: none; border-radius: .8rem; }
+    .contact p { color: var(--space-muted); margin: .2rem 0; }
+    .contact a { color: var(--btn-content); }
+</style>

@@ -1,0 +1,63 @@
+---
+import { siteConfig } from "../../config";
+---
+
+<section class="world-intro" aria-label="博客首页">
+    <h1>Duke’s Floating World</h1>
+    <p>{siteConfig.subtitle}</p>
+    <div class="actions">
+        <a href="#latest" data-no-swup>阅读文章 <span aria-hidden="true">↓</span></a>
+        <a href="#discover" data-no-swup><span aria-hidden="true">✦</span> 探索专题</a>
+    </div>
+</section>
+
+<style>
+    .world-intro {
+        display: none;
+        position: absolute;
+        inset: 4.5rem 0 auto;
+        height: calc(var(--banner-height-home) - 8rem);
+        color: white;
+        text-align: center;
+        align-content: center;
+        justify-items: center;
+        text-shadow: 0 2px 10px #103e67a6, 0 1px 2px #102d4f6e;
+    }
+    :global(body:has(#discover)) .world-intro { display: grid; }
+    h1 { font: bold clamp(2rem, 4.5vw, 4.25rem)/1.12 Georgia, serif; letter-spacing: -.035em; }
+    p { margin: .65rem 0 1.4rem; letter-spacing: .16em; font-size: 1.1rem; }
+    .actions { display: flex; gap: .8rem; }
+    a {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .7rem 1.5rem;
+        border-radius: 3rem;
+        color: #115978;
+        background: #f8fdff;
+        text-shadow: none;
+        font-weight: 600;
+        box-shadow: 0 4px 15px #103b601f;
+        transition: transform .2s ease;
+    }
+    a:first-child { color: white; background: #056584; }
+    a:hover { transform: translateY(-2px); }
+    @media (max-width: 1023px) {
+        .world-intro { height: calc(var(--banner-height) - 8rem); }
+        h1 { font-size: clamp(1.6rem, 8.3vw, 3rem); }
+        p { font-size: .91rem; margin: .35rem 0 .9rem; }
+        a { padding: .55rem 1rem; font-size: .95rem; }
+    }
+    @media (max-width: 1023px) and (max-height: 685px), (max-height: 490px) {
+        p { display: none; }
+        .actions { margin-top: .6rem; }
+    }
+    @media (max-width: 1023px) and (max-height: 570px), (max-height: 400px) {
+        :global(body:has(#discover)) .world-intro { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        a { transition: none; }
+        a:hover { transform: none; }
+    }
+</style>
