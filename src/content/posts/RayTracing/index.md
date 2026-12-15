@@ -1,8 +1,8 @@
 ---
 title: RayTracing
 published: 2026-12-10T00:00:00.000Z
-updated: 2026-12-10T00:00:00.000Z
-description: 此为games101系列课程第十三、十四讲的笔记，主要记录了有关RayTracing的知识
+updated: 2026-12-15T00:00:00.000Z
+description: 此为games101系列课程第十三、十四、十五、十六讲的笔记，主要记录了有关RayTracing的知识
 category: 计算机图形学
 tags:
   - RayTracing
@@ -16,6 +16,9 @@ tags:
   - BRDF(Bidirectional Reflectance Distribution Function)
   - Recursive Equation
   - Rendering Equation
+  - Path Tracing
+  - Monte Carlo Integration
+  - Russian Roulette
 draft: false
 ---
 
@@ -506,3 +509,89 @@ $$
 
 ![](./four_bounce_illumination.png)
 
+## Monte Carlo Integration
+
+要了解之后的知识我们需要先认识蒙特卡罗积分，所以我们现在先简单介绍一下蒙特卡罗积分。
+
+![](./monte_carlo_integration.png)
+
+蒙特卡罗积分本质上还是一种算积分的方法。我们平常对于积分的算法主要采用黎曼积分，即把积分区域切成一个个很小的长方形，然后求这些长方形的面积并求和。蒙特卡罗积分则更加偏概率论，既然最后的面积最终都可以以长方形的面积表示，那么它的思想是随机在积分区域上取多点点，取每点的函数值为长方形的高，以积分区域为长，求面积，最终将各个面积相加求平均，只要取的点足够多，那么最后求平均所得的面积就与真实面积偏差够小。所以最终我们能写出蒙特卡罗积分的表达式：
+$$
+\int f(x) dx=\frac{1}{N} \sum_{i=1}^{N} \frac{f(X_i)}{p(X_i)}
+$$
+
+## Path Tracing
+
+普通的Whitted-Style Ray Tracing 已经能获得不错的渲染效果，但是总体来说它的渲染情况不够真实，还存在诸多问题。
+
+![](./whitted_ray_tracing_problem1.png)
+
+对于只有一个入射方向的光，普通的Whitted-Style Ray Tracing能较好的解决，但是遇到存在类似漫反射这种有多个入射方向的光，普通的方法暂时无法较好的解决。
+
+![](./whitted_ray_tracing_problem2.png)
+
+同时对于一些间接反射的环境光也无法较好处理，例如上图的情形，顶部的白色灯光打到左侧红色墙壁之后应该会受左侧墙壁的影响进而导致漫反射出来的光是红色的。
+
+但是我们知道原来的渲染公式是没有问题的，因为它是基于物理规律推出来的。所以这次我们渲染公式的计算就不能只考虑单方向的了，为方便理解，此时我们暂时不考虑物体的发光项，那么渲染方程可以写成：
+$$
+L_o(p,\omega_o)=\int_{\Omega^+} L_i(p,-\omega_i) f_r(p,\omega_i,\omega_o) (n\cdot\omega_i) d\omega_i
+$$
+这里的求解我们可以用到之前的蒙塔卡罗积分。则原式求解可以变成：
+$$
+L_o(p,\omega_o) \approx \frac{1}{N} \sum_{i=1}^{N} \frac{L_i(p,-\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)}{p(\omega_i)}
+$$
+对于这里的$p(\omega_i)$我们可以把入射范围视作一个半球，那么其立体角就是$2\pi$，所以$p(\omega_i)=\frac{1}{2\pi}$。只需要代入即可。
+
+那么如果光打到物体上了怎么办？
+
+![](./ray_hit_object.png)
+
+这种情况的思路也很简单，我们只需要把这个反射光直接当做从该物体上发射出来的就行。例如图中情况，若光在某点的某方向的出射情况为$shade(p,\omega_i)$，则对于$p$，来说要计算全局光照只需要把$L_i(p,-\omega_i)$替换成$shade(q,\omega_i)$。
+
+但是这样会引来新的问题，如果每次光线反射$N$条，那么经过$k$次之后需要计算的光线就达到了$N^k$条，产生了指数爆炸。
+
+![](./nbounce.png)
+
+为了避免这种指数爆炸，我们直接设每次反射光线条数为1条，那么渲染方程就变成了：
+$$
+L_o(p,\omega_o) \approx  \frac{L_i(p,-\omega_i)f_r(p,\omega_i,\omega_o)(n\cdot\omega_i)}{p(\omega_i)}
+$$
+现在这种只有一条光线的情况就叫做Path Tracing！
+
+但是这样只采样一次结果不会不精准吗？那我们可以直接从原来的从相机向一个像素点只发射一次光改成发射多条光线，进行多次采样。
+
+![](./path_tracing.png)
+
+但是这样就解决所有问题了吗？如果以现在的思想来做我们发现光线会一直不停地反射。我们必须以一种方法让它停下来。这里我们就用到了轮盘赌的思想。
+
+其思想是，假设继续追踪光线的概率是$P$，其中$0<P<1$，原先光照的贡献是$L$，那么经过俄罗斯轮盘赌之后变成：
+$$
+L_{RR}=
+\begin{cases}
+\frac{L}{P},  &P \\
+0 , &0 
+\end{cases}
+$$
+计算期望发现我们仍然是$L$，虽然部分光线被舍弃了，但是通过增大存活光线的贡献，我们保证了整体的数学期望不变。
+
+现在我们的公式整体上已经基本没有问题了，但是还有一些小问题待解决。
+
+![](./path_tracing_problem.png)
+
+我们现在的做法是从着色点向光源发射光线，但是会存在光源面积较小的情况，我们发射了多条光线可能只有一条击中了光源。这样的效率非常低，所以我们考虑直接从光源向着色点发射。
+
+原来的积分是直接对立体角进行积分，而现在如果从光源开始考虑，那么需要对积分变量进行转换。
+
+![](./sampling_light.png)
+
+假设光源的面积是$A$那么显然有$pdf=\frac{1}{A}$。其次我们对立体角要进行转换。由立体角的定义有$d\omega=\frac{dA_{有效}}{r^2}$，假设现在的光源面的法线与光源和着色点之间的方向向量夹角为$\theta'$，那么我们就可以列出最终转换的式子：
+$$
+d_{\omega}=\frac{dA \cos \theta'}{\|x'-x\|^2}
+$$
+我们只需把这个关系代入到原渲染方程即可。
+
+现在我们得到了计算光线的最终方程：
+$$
+L_o=L_e+L_{direct}+L_{indirect}
+$$
+如果物体不发光只要把自发光向去掉即可，若被挡住了则直接把发光项去掉即可。
