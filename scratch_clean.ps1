@@ -1,0 +1,1 @@
+ = 'c:\Users\DukeChen\Desktop\cjhDuke.github.io\src\content\posts\Materials\index.md';  = Get-Content  -Raw;  = [System.Text.RegularExpressions.Regex]::Replace(, '<div[^>]*>\s*\r?\n', '');  = [System.Text.RegularExpressions.Regex]::Replace(, '\r?\n\s*</div>', ''); Set-Content   -NoNewline
